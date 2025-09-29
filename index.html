@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CropCast: Your Digital Farming Companion</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* Light blue-gray background */
+        }
+        .govt-header {
+            background: linear-gradient(90deg, #1e3a8a, #3b82f6);
+        }
+        .card {
+            background-color: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transition: all 0.3s ease-in-out;
+        }
+        .card:not(.static-card):hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -2px rgb(0 0 0 / 0.1);
+        }
+        .btn-primary {
+            background-color: #2563eb;
+            color: white;
+            transition: background-color 0.3s;
+        }
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+        }
+        .btn-secondary {
+            background-color: #6b7280;
+            color: white;
+            transition: background-color 0.3s;
+        }
+        .btn-secondary:hover {
+            background-color: #4b5563;
+        }
+        .btn-success {
+            background-color: #16a34a;
+            color: white;
+            transition: background-color 0.3s;
+        }
+        .btn-success:hover {
+            background-color: #15803d;
+        }
+        .loader {
+            border-top-color: #3498db;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background-color: #d1d5db;
+        }
+        .timeline-item {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -0.5rem;
+            top: 0.25rem;
+            width: 1rem;
+            height: 1rem;
+            border-radius: 9999px;
+            background-color: #3b82f6;
+            border: 2px solid white;
+        }
+        .alert-banner {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: .7; }
+        }
+        .search-result-item:hover {
+            background-color: #f0f4f8;
+        }
+        /* Chatbot styles */
+        #chatbot-icon {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 1000;
+            transition: transform 0.3s;
+        }
+        #chatbot-icon:hover {
+            transform: scale(1.1);
+        }
+        #chatbot-modal {
+            position: fixed;
+            bottom: 6rem;
+            right: 2rem;
+            z-index: 1000;
+            width: 90%;
+            max-width: 400px;
+            height: 500px;
+            transform: translateY(20px) scale(0.95);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease-out;
+        }
+        #chatbot-modal.active {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .chat-message {
+            max-width: 80%;
+        }
+        .modal {
+            transition: opacity 0.25s ease;
+        }
+        .mode-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .mode-btn.active {
+            background-color: #1e3a8a;
+            color: white;
+            box-shadow: 0 4px 14px 0 rgb(0 0 0 / 10%);
+        }
+        .mode-btn:not(.active) {
+            background-color: #e5e7eb;
+            color: #4b5563;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Login Modal -->
+    <div id="login-overlay" class="fixed inset-0 bg-gray-800 bg-opacity-75 z-50 flex items-center justify-center p-4">
+        <div id="login-modal" class="bg-white rounded-lg shadow-xl p-8 w-full max-w-md">
+            <div class="text-center mb-6">
+                <h2 class="text-3xl font-bold text-gray-800" data-translate-key="login_title">CropCast Portal Login</h2>
+                <p class="text-gray-500 mt-2" data-translate-key="login_subtitle">Sign in to access your farming dashboard.</p>
+            </div>
+            <form id="login-form">
+                <div id="email-step">
+                    <label for="email" class="block text-sm font-medium text-gray-700" data-translate-key="email_label">Email Address</label>
+                    <input type="email" id="email" name="email" class="w-full mt-1 p-2 border border-gray-300 rounded-md shadow-sm" required value="farmer@cropcast.gov">
+                    <button type="button" id="send-otp-btn" class="w-full mt-6 btn-primary font-bold py-3 px-4 rounded-lg" data-translate-key="send_otp_btn">Send OTP</button>
+                </div>
+                <div id="otp-step" class="hidden">
+                    <label for="otp" class="block text-sm font-medium text-gray-700" data-translate-key="otp_label">Enter OTP</label>
+                    <input type="text" id="otp" name="otp" class="w-full mt-1 p-2 border border-gray-300 rounded-md shadow-sm text-center tracking-[1em]" maxlength="6" required>
+                    <button type="submit" class="w-full mt-6 btn-primary font-bold py-3 px-4 rounded-lg" data-translate-key="verify_otp_btn">Verify OTP</button>
+                    <div class="text-center mt-4">
+                        <a href="#" id="resend-otp-link" class="text-sm text-blue-600 hover:underline" data-translate-key="resend_otp">Resend OTP</a>
+                    </div>
+                </div>
+                 <div class="mt-6 text-center">
+                    <p class="text-sm text-gray-600" data-translate-key="no_account">Don't have an account? <a href="#" class="font-medium text-blue-600 hover:underline" data-translate-key="sign_up">Sign Up</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App Container (hidden by default) -->
+    <div id="app-container" class="hidden">
+        <!-- Header -->
+        <header class="govt-header text-white p-4 shadow-md">
+            <div class="container mx-auto flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <!-- SVG Logo inspired by Indian Government emblems -->
+                    <svg class="h-12 w-12" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z" fill="white" opacity="0.3"></path>
+                      <path d="M12 4c-4.41 0-8 3.59-8 8s3.59 8 8 8 8-3.59 8-8-3.59-8-8-8zm0 14.5c-3.59 0-6.5-2.91-6.5-6.5s2.91-6.5 6.5-6.5 6.5 2.91 6.5 6.5-2.91 6.5-6.5 6.5zm-1.5-12.5l3 3h-6l3-3zm3 11l-3-3v6l3-3zM6.5 12l3 3v-6l-3 3z" fill="#FF9933"></path>
+                      <path d="M12 12m-3 0a3 3 0 106 0 3 3 0 10-6 0" fill="#FFFFFF"></path>
+                      <path d="M12 12m-2 0a2 2 0 104 0 2 2 0 10-4 0" fill="#138808"></path>
+                    </svg>
+                    <div>
+                        <h1 class="text-2xl font-bold tracking-wider">CROPCAST</h1>
+                        <p class="text-sm opacity-80" data-translate-key="ministry_title">Ministry of Agriculture & Farmer Welfare</p>
+                    </div>
+                </div>
+                <div id="header-right-content" class="text-right">
+                    <p id="current-date" class="font-semibold"></p>
+                    <p id="current-location" class="text-sm opacity-80">Bhubaneswar, Odisha</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="container mx-auto p-4 md:p-8">
+            
+            <section id="input-section" class="card static-card p-6 md:p-8">
+                <!-- Mode Selector Title & Language -->
+                <div class="flex justify-between items-start mb-6">
+                    <div class="text-center w-full">
+                        <h2 class="text-3xl font-bold text-gray-800" data-translate-key="portal_title">Digital Farming Portal</h2>
+                        <p class="text-gray-600 mt-2" data-translate-key="portal_subtitle">Choose your objective to get started.</p>
+                    </div>
+                    <div>
+                        <label for="language-select" class="sr-only">Select Language</label>
+                        <select id="language-select" class="p-2 border border-gray-300 rounded-md shadow-sm">
+                            <option value="en">English</option>
+                            <option value="hi">हिन्दी</option>
+                            <option value="hin">Hinglish</option>
+                            <option value="or">ଓଡ଼ିଆ</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Mode Selector -->
+                <div class="flex justify-center p-1 bg-gray-200 rounded-lg mb-6">
+                    <button id="mode-cultivation" class="mode-btn w-1/3 p-3 font-bold rounded-md active" data-translate-key="mode_cultivation">Cultivation</button>
+                    <button id="mode-scaling" class="mode-btn w-1/3 p-3 font-bold rounded-md" data-translate-key="mode_scaling">Scaling</button>
+                    <button id="mode-profitability" class="mode-btn w-1/3 p-3 font-bold rounded-md" data-translate-key="mode_profitability">Profitability</button>
+                </div>
+                
+                <h3 id="main-form-title" class="text-2xl font-bold text-gray-800 mb-6 text-center" data-translate-key="main_form_title">Create Your Plan or Report</h3>
+                
+                <form id="crop-form">
+                    <div id="crop-search-container" class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div class="md:col-span-2">
+                             <div class="relative">
+                                <label for="crop-search" class="block text-sm font-medium text-gray-700 mb-1" data-translate-key="select_crop_label">Select Crop</label>
+                                <input type="text" id="crop-search" class="w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500" autocomplete="off" data-translate-key="search_crop_placeholder" placeholder="Search for a crop...">
+                                <input type="hidden" id="selected-crop" name="crop">
+                                <div id="search-results" class="hidden absolute z-10 w-full bg-white border border-gray-300 rounded-md mt-1 max-h-60 overflow-y-auto shadow-lg"></div>
+                            </div>
+                            <div id="crop-info-display" class="mt-2 p-3 bg-blue-50 border border-blue-200 rounded-md text-sm text-blue-800 hidden"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Cultivation Inputs -->
+                    <div id="cultivation-inputs">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="planting-date" class="block text-sm font-medium text-gray-700 mb-1" data-translate-key="planting_date_label">Planting Date</label>
+                                <input type="date" id="planting-date" name="date" class="w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label for="soil-type" class="block text-sm font-medium text-gray-700 mb-1" data-translate-key="soil_type_label">Soil Type</label>
+                                <select id="soil-type" name="soil" class="w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                                    <option value="Loamy" data-translate-key="soil_loamy">Loamy</option>
+                                    <option value="Sandy" data-translate-key="soil_sandy">Sandy</option>
+                                    <option value="Clay" data-translate-key="soil_clay">Clay</option>
+                                    <option value="Silt" data-translate-key="soil_silt">Silt</option>
+                                    <option value="Alluvial" data-translate-key="soil_alluvial">Alluvial</option>
+                                </select>
+                            </div>
+                            <div class="md:col-span-2">
+                                <p class="block text-sm font-medium text-gray-700 mb-2" data-translate-key="npk_label">Soil Nutrient Content (NPK)</p>
+                                <div class="grid grid-cols-3 gap-4">
+                                    <div>
+                                        <label for="nitrogen" class="block text-xs text-gray-600" data-translate-key="nitrogen_label">Nitrogen (kg/ha)</label>
+                                        <input type="number" id="nitrogen" name="nitrogen" placeholder="e.g., 120" class="w-full p-2 border border-gray-300 rounded-md shadow-sm">
+                                    </div>
+                                    <div>
+                                        <label for="phosphorus" class="block text-xs text-gray-600" data-translate-key="phosphorus_label">Phosphorus (kg/ha)</label>
+                                        <input type="number" id="phosphorus" name="phosphorus" placeholder="e.g., 60" class="w-full p-2 border border-gray-300 rounded-md shadow-sm">
+                                    </div>
+                                    <div>
+                                        <label for="potassium" class="block text-xs text-gray-600" data-translate-key="potassium_label">Potassium (kg/ha)</label>
+                                        <input type="number" id="potassium" name="potassium" placeholder="e.g., 40" class="w-full p-2 border border-gray-300 rounded-md shadow-sm">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Scaling Inputs -->
+                    <div id="quantity-input-group" class="hidden">
+                        <label for="quantity" class="block text-sm font-medium text-gray-700 mb-1" data-translate-key="quantity_label">Quantity (Quintals)</label>
+                        <input type="number" id="quantity" name="quantity" class="w-full p-2 border border-gray-300 rounded-md shadow-sm" data-translate-key="quantity_placeholder" placeholder="e.g., 50">
+                    </div>
+
+                    <!-- Profitability Calculator -->
+                    <div id="profit-calculator-section" class="hidden">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div>
+                                <label for="profit-area" class="block text-sm font-medium text-gray-700" data-translate-key="profit_area_label">Area (Acres)</label>
+                                <input type="number" id="profit-area" class="w-full mt-1 p-2 border border-gray-300 rounded-md" placeholder="e.g., 5">
+                            </div>
+                            <div>
+                                <label for="profit-yield" class="block text-sm font-medium text-gray-700" data-translate-key="profit_yield_label">Yield (Quintals/Acre)</label>
+                                <input type="number" id="profit-yield" class="w-full mt-1 p-2 border border-gray-300 rounded-md" placeholder="e.g., 25">
+                            </div>
+                            <div>
+                                <label for="profit-price" class="block text-sm font-medium text-gray-700" data-translate-key="profit_price_label">Market Price (₹/Quintal)</label>
+                                <input type="number" id="profit-price" class="w-full mt-1 p-2 border border-gray-300 rounded-md" placeholder="e.g., 2200">
+                            </div>
+                            <div>
+                                <label for="profit-cost" class="block text-sm font-medium text-gray-700" data-translate-key="profit_cost_label">Cost (₹/Acre)</label>
+                                <input type="number" id="profit-cost" class="w-full mt-1 p-2 border border-gray-300 rounded-md" placeholder="e.g., 25000">
+                            </div>
+                        </div>
+                        <div id="profit-results-section" class="mt-6 p-4 bg-gray-50 rounded-lg border hidden">
+                            <h4 class="font-bold text-lg text-gray-800 mb-2" data-translate-key="profit_results_title">Estimated Results</h4>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                                <div>
+                                    <p class="text-sm text-gray-500" data-translate-key="profit_total_revenue">Total Revenue</p>
+                                    <p id="profit-result-revenue" class="text-xl font-bold text-green-600">₹ 0</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-500" data-translate-key="profit_total_cost">Total Cost</p>
+                                    <p id="profit-result-cost" class="text-xl font-bold text-red-600">₹ 0</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-500" data-translate-key="profit_total_profit">Estimated Profit</p>
+                                    <p id="profit-result-profit" class="text-2xl font-bold text-blue-800">₹ 0</p>
+                                </div>
+                                 <div>
+                                    <p class="text-sm text-gray-500" data-translate-key="profit_total_production">Total Production</p>
+                                    <p id="profit-result-production" class="text-xl font-bold text-gray-700">0 Quintals</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                     
+                    <!-- Submit Button Wrapper-->
+                    <div id="form-submit-wrapper" class="md:col-span-2 text-center mt-6">
+                        <button type="submit" id="form-submit-btn" class="w-full md:w-1/2 btn-primary font-bold py-3 px-4 rounded-lg shadow-lg transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-blue-300" data-translate-key="generate_plan_btn">
+                            Analyze & Generate Plan
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Loading Section -->
+            <section id="loading-section" class="hidden text-center p-8">
+                 <div class="flex justify-center items-center">
+                    <div class="loader ease-linear rounded-full border-8 border-t-8 border-gray-200 h-24 w-24"></div>
+                </div>
+                <p id="loading-text" class="text-xl font-semibold text-gray-700 mt-4" data-translate-key="loading_text_cultivation">Analyzing Conditions & Preparing Your Custom Crop Calendar...</p>
+            </section>
+
+            <!-- Cultivation Dashboard Section -->
+            <section id="dashboard-section" class="hidden">
+                <!-- Weather Alert Banner -->
+                <div id="weather-alert-banner" class="hidden bg-red-500 text-white p-4 rounded-lg mb-6 flex items-center justify-center space-x-3 alert-banner">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" viewBox="0 0 20 20" fill="currentColor">
+                      <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.21 3.03-1.742 3.03H4.42c-1.532 0-2.492-1.696-1.742-3.03l5.58-9.92zM10 13a1 1 0 110-2 1 1 0 010 2zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                    </svg>
+                    <p class="font-bold text-lg" id="weather-alert-text"></p>
+                </div>
+
+                <!-- Analysis Result -->
+                <div id="analysis-result" class="card p-6 mb-8"></div>
+                
+                <div id="dashboard-content" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Left Column: Daily Plan & New Sections -->
+                    <div class="lg:col-span-2 space-y-8">
+                        <div class="card p-6">
+                            <h3 class="text-2xl font-bold text-gray-800 mb-4" data-translate-key="cultivation_guide_title">Day-by-Day Cultivation Guide</h3>
+                            <div id="timeline-container" class="max-h-[800px] overflow-y-auto pr-4">
+                               <!-- Timeline items will be injected here -->
+                            </div>
+                        </div>
+                        
+                        <div class="card p-6">
+                            <h3 class="text-2xl font-bold text-gray-800 mb-4" data-translate-key="upload_title">AI Photo Analysis</h3>
+                            <div class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center" id="photo-upload-area">
+                                <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true"><path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                                <p class="mt-2 text-sm text-gray-600" data-translate-key="upload_subtitle">Upload a photo for AI-powered health analysis.</p>
+                                <input type="file" id="photo-upload-input" class="hidden" accept="image/*">
+                                <button id="photo-upload-btn" class="mt-4 btn-primary font-semibold py-2 px-4 rounded-md" data-translate-key="upload_btn">Select File</button>
+                            </div>
+                            <div id="photo-preview-area" class="hidden mt-4 text-center">
+                                <img id="photo-preview" class="max-h-64 mx-auto rounded-lg shadow-md" alt="Crop Preview"/>
+                                <button id="analyze-photo-btn" class="mt-4 btn-success font-bold py-2 px-6 rounded-lg" data-translate-key="analyze_btn">Analyze Photo</button>
+                            </div>
+                             <div id="photo-analysis-result" class="hidden mt-4"></div>
+                        </div>
+                        
+                        <div class="card p-6">
+                            <h3 class="text-2xl font-bold text-gray-800 mb-4" data-translate-key="tips_title">Tips for Better Yield</h3>
+                            <ul id="tips-list" class="list-disc list-inside space-y-2 text-gray-700">
+                               <!-- Tips will be injected here -->
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Today's Status & Feedback -->
+                    <div class="space-y-8">
+                        <div class="card p-6">
+                            <h3 class="text-xl font-bold text-gray-800 mb-3" data-translate-key="today_status_title">Today's Status</h3>
+                            <div id="today-status-card">
+                               <!-- Today's tasks will be shown here -->
+                            </div>
+                        </div>
+                        
+                        <div class="card p-6">
+                            <h3 class="text-xl font-bold text-gray-800 mb-3" data-translate-key="log_progress_title">Log Daily Progress</h3>
+                            <p class="text-sm text-gray-600 mb-4" data-translate-key="log_progress_subtitle">Your feedback helps in tracking crop health.</p>
+                            <div class="space-y-3">
+                                 <label for="crop-health" class="block text-sm font-medium text-gray-700" data-translate-key="crop_health_label">How does your crop look today?</label>
+                                <select id="crop-health" class="w-full p-2 border border-gray-300 rounded-md">
+                                    <option data-translate-key="health_option_1">Healthy & Thriving</option>
+                                    <option data-translate-key="health_option_2">Slightly Wilted</option>
+                                    <option data-translate-key="health_option_3">Pest Damage Noticed</option>
+                                    <option data-translate-key="health_option_4">Discoloration on Leaves</option>
+                                    <option data-translate-key="health_option_5">Stunted Growth</option>
+                                </select>
+                                <textarea id="feedback-notes" rows="3" class="w-full p-2 border border-gray-300 rounded-md" data-translate-key="feedback_notes_placeholder" placeholder="Add any additional notes..."></textarea>
+                                <button id="log-feedback-btn" class="w-full btn-primary font-semibold py-2 px-4 rounded-md" data-translate-key="log_feedback_btn">Log Today's Feedback</button>
+                            </div>
+                        </div>
+
+                         <div class="card p-6">
+                            <h3 class="text-xl font-bold text-gray-800 mb-3" data-translate-key="progress_history_title">Progress History</h3>
+                            <div id="feedback-history" class="max-h-48 overflow-y-auto space-y-2 text-sm">
+                                <p class="text-gray-500" data-translate-key="no_feedback_text">No feedback logged yet.</p>
+                            </div>
+                        </div>
+
+                        <button id="reset-btn-cultivation" class="w-full bg-gray-600 text-white font-semibold py-2 px-4 rounded-md hover:bg-gray-700" data-translate-key="new_plan_btn">Start New Plan</button>
+                    </div>
+                </div>
+            </section>
+
+             <!-- Scaling Result Section -->
+            <section id="scaling-result-section" class="hidden space-y-8">
+                <div class="card p-8 text-center bg-blue-50 border border-blue-200">
+                    <h2 class="text-3xl font-bold text-gray-800" data-translate-key="scaling_title">Market Scaling Report</h2>
+                    <p class="text-gray-600 mt-2" id="scaling-crop-name"></p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="card p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4" data-translate-key="price_title">Pricing Information</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <p class="text-sm text-gray-500" data-translate-key="msp_label">Govt. Approved MSP (per Quintal)</p>
+                                <p id="msp-price" class="text-3xl font-bold text-green-600"></p>
+                            </div>
+                             <div>
+                                <p class="text-sm text-gray-500" data-translate-key="total_value_label">Estimated Total Value</p>
+                                <p id="total-value" class="text-4xl font-bold text-blue-800"></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4" data-translate-key="market_title">Nearby Markets (Mandis)</h3>
+                         <ul id="market-list" class="list-disc list-inside space-y-2 text-gray-700">
+                            <!-- Markets will be injected here -->
+                         </ul>
+                    </div>
+                </div>
+                <div class="card p-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4" data-translate-key="logistics_title">Logistics & Selling Tips</h3>
+                    <ul id="logistics-tips-list" class="list-disc list-inside space-y-2 text-gray-700">
+                         <!-- Logistics tips will be injected here -->
+                    </ul>
+                </div>
+                <div class="text-center">
+                     <button id="reset-btn-scaling" class="w-full md:w-1/2 bg-gray-600 text-white font-semibold py-3 px-4 rounded-lg hover:bg-gray-700" data-translate-key="new_report_btn">Generate New Report</button>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-gray-800 text-white mt-12 p-6">
+            <div class="container mx-auto text-center">
+                <p>&copy; <span id="footer-year"></span> CropCast Portal. All rights reserved.</p>
+                <p class="text-sm opacity-70 mt-1" data-translate-key="footer_subtitle">A Digital India Initiative for empowering farmers.</p>
+            </div>
+        </footer>
+    </div>
+    
+    <!-- Chatbot Elements -->
+    <button id="chatbot-icon" class="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center shadow-lg cursor-pointer">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-white" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M18 10c0 3.866-3.582 7-8 7a8.839 8.839 0 01-4.083-.98L2 17l1.437-3.437A6.982 6.982 0 012 10c0-3.866 3.582-7 8-7s8 3.134 8 7zM4.437 11.563a4.981 4.981 0 007.126 7.126L13 17.121V15.5a1 1 0 011-1h1.621l1.437 1.437a4.981 4.981 0 00-7.126-7.126L8 8.879V10.5a1 1 0 01-1 1H5.379l-.942.942z" clip-rule="evenodd" />
+        </svg>
+    </button>
+    <div id="chatbot-modal" class="card flex flex-col">
+        <div class="govt-header text-white p-4 rounded-t-lg flex justify-between items-center">
+            <div>
+                <h3 class="font-bold text-lg" data-translate-key="chatbot_title">AI Agro Assistant</h3>
+                <p class="text-sm opacity-80" data-translate-key="chatbot_subtitle">Ask me anything about your crop!</p>
+            </div>
+            <button id="close-chatbot" class="text-2xl leading-none font-bold">&times;</button>
+        </div>
+        <div id="chat-messages" class="flex-1 p-4 overflow-y-auto bg-gray-100">
+            <!-- Messages will appear here -->
+        </div>
+        <div class="p-4 border-t">
+            <form id="chatbot-form" class="flex space-x-2">
+                <input type="text" id="chatbot-input" class="w-full p-2 border border-gray-300 rounded-md" data-translate-key="chatbot_placeholder" placeholder="Type your question...">
+                <button type="submit" class="btn-primary px-4 rounded-md">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" /></svg>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Custom Modals -->
+    <div id="custom-alert-modal" class="modal hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg shadow-xl p-8 w-full max-w-md text-center">
+            <p id="custom-alert-message" class="text-lg text-gray-800 mb-6"></p>
+            <button id="custom-alert-ok" class="btn-primary font-bold py-2 px-8 rounded-lg">OK</button>
+        </div>
+    </div>
+
+    <div id="custom-confirm-modal" class="modal hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg shadow-xl p-8 w-full max-w-md text-center">
+            <p id="custom-confirm-message" class="text-lg text-gray-800 mb-8"></p>
+            <div class="flex justify-center space-x-4">
+                <button id="custom-confirm-cancel" class="btn-secondary font-bold py-2 px-8 rounded-lg">Cancel</button>
+                <button id="custom-confirm-ok" class="btn-primary font-bold py-2 px-8 rounded-lg">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- DATA ---
+            const TRANSLATIONS = {};
+            const CROP_DATA = {};
+            const MSP_DATA = {};
+
+            // Initialize global state
+            let currentLang = 'en';
+            let currentMode = 'cultivation'; // 'cultivation' or 'scaling'
+            let fullPlan = [];
+
+            // --- DOM ELEMENTS ---
+            const loginOverlay = document.getElementById('login-overlay');
+            const loginForm = document.getElementById('login-form');
+            const emailStep = document.getElementById('email-step');
+            const otpStep = document.getElementById('otp-step');
+            const sendOtpBtn = document.getElementById('send-otp-btn');
+            const resendOtpLink = document.getElementById('resend-otp-link');
+            const otpInput = document.getElementById('otp');
+            
+            const appContainer = document.getElementById('app-container');
+            const inputSection = document.getElementById('input-section');
+            const loadingSection = document.getElementById('loading-section');
+            const dashboardSection = document.getElementById('dashboard-section');
+            const scalingResultSection = document.getElementById('scaling-result-section');
+            const cropForm = document.getElementById('crop-form');
+            const analysisResult = document.getElementById('analysis-result');
+            const timelineContainer = document.getElementById('timeline-container');
+            const todayStatusCard = document.getElementById('today-status-card');
+            const logFeedbackBtn = document.getElementById('log-feedback-btn');
+            const feedbackHistory = document.getElementById('feedback-history');
+            const languageSelect = document.getElementById('language-select');
+            const cropSearchInput = document.getElementById('crop-search');
+            const selectedCropInput = document.getElementById('selected-crop');
+            const searchResultsContainer = document.getElementById('search-results');
+            const dashboardContent = document.getElementById('dashboard-content');
+            const cropInfoDisplay = document.getElementById('crop-info-display');
+            
+            // Mode elements
+            const modeCultivationBtn = document.getElementById('mode-cultivation');
+            const modeScalingBtn = document.getElementById('mode-scaling');
+            const modeProfitabilityBtn = document.getElementById('mode-profitability');
+            const cultivationInputs = document.getElementById('cultivation-inputs');
+            const quantityInputGroup = document.getElementById('quantity-input-group');
+            const profitCalculatorSection = document.getElementById('profit-calculator-section');
+            const mainFormTitle = document.getElementById('main-form-title');
+            const formSubmitWrapper = document.getElementById('form-submit-wrapper');
+            const loadingText = document.getElementById('loading-text');
+
+            // Profit Calculator elements
+            const profitInputs = [
+                document.getElementById('profit-area'),
+                document.getElementById('profit-yield'),
+                document.getElementById('profit-price'),
+                document.getElementById('profit-cost')
+            ];
+
+            // Chatbot DOM elements
+            const chatbotIcon = document.getElementById('chatbot-icon');
+            const chatbotModal = document.getElementById('chatbot-modal');
+            const closeChatbotBtn = document.getElementById('close-chatbot');
+            const chatbotForm = document.getElementById('chatbot-form');
+            const chatbotInput = document.getElementById('chatbot-input');
+            const chatMessages = document.getElementById('chat-messages');
+
+            // Custom Modal DOM elements
+            const alertModal = document.getElementById('custom-alert-modal');
+            const alertMessage = document.getElementById('custom-alert-message');
+            const alertOkBtn = document.getElementById('custom-alert-ok');
+            const confirmModal = document.getElementById('custom-confirm-modal');
+            const confirmMessage = document.getElementById('custom-confirm-message');
+            const confirmOkBtn = document.getElementById('custom-confirm-ok');
+            const confirmCancelBtn = document.getElementById('custom-confirm-cancel');
+
+            // Photo Analysis elements
+            const photoUploadBtn = document.getElementById('photo-upload-btn');
+            const photoUploadInput = document.getElementById('photo-upload-input');
+            const photoUploadArea = document.getElementById('photo-upload-area');
+            const photoPreviewArea = document.getElementById('photo-preview-area');
+            const photoPreview = document.getElementById('photo-preview');
+            const analyzePhotoBtn = document.getElementById('analyze-photo-btn');
+            const photoAnalysisResult = document.getElementById('photo-analysis-result');
+
+
+            function handleSuccessfulLogin() {
+                localStorage.setItem('isLoggedIn', 'true');
+                loginOverlay.classList.add('hidden');
+                appContainer.classList.remove('hidden');
+                
+                const headerRight = document.getElementById('header-right-content');
+                headerRight.innerHTML = `<p class="font-semibold" data-translate-key="welcome_user">Welcome, Farmer!</p><a href="#" id="logout-btn" class="text-sm text-blue-200 hover:underline" data-translate-key="logout">Logout</a>`;
+
+                document.getElementById('logout-btn').addEventListener('click', (ev) => {
+                    ev.preventDefault();
+                    localStorage.removeItem('isLoggedIn');
+                    window.location.reload();
+                });
+                updateLanguage(currentLang);
+            }
+
+            // --- OTP LOGIC ---
+            function triggerOtp() {
+                const emailInput = document.getElementById('email');
+                if (emailInput.checkValidity()) {
+                    showAlert(TRANSLATIONS[currentLang].otp_sent_alert);
+                    emailStep.classList.add('hidden');
+                    otpStep.classList.remove('hidden');
+                    otpInput.focus();
+                } else {
+                    showAlert(TRANSLATIONS[currentLang].invalid_email_alert);
+                }
+            }
+            sendOtpBtn.addEventListener('click', triggerOtp);
+            resendOtpLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                triggerOtp();
+            });
+
+            // --- LOGIN LOGIC ---
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (otpInput.value === '123456') {
+                    handleSuccessfulLogin();
+                } else {
+                    showAlert(TRANSLATIONS[currentLang].invalid_otp_alert);
+                    otpInput.value = '';
+                }
+            });
+
+            // --- MODAL LOGIC ---
+            function showAlert(message) {
+                alertMessage.textContent = message;
+                alertModal.classList.remove('hidden');
+            }
+            alertOkBtn.addEventListener('click', () => alertModal.classList.add('hidden'));
+            
+            let confirmCallback = null;
+            function showConfirm(message, callback) {
+                confirmMessage.textContent = message;
+                confirmModal.classList.remove('hidden');
+                confirmCallback = callback;
+            }
+            confirmOkBtn.addEventListener('click', () => {
+                confirmModal.classList.add('hidden');
+                if(confirmCallback) confirmCallback(true);
+            });
+            confirmCancelBtn.addEventListener('click', () => {
+                confirmModal.classList.add('hidden');
+                if(confirmCallback) confirmCallback(false);
+            });
+
+            // --- LANGUAGE & INITIALIZATION ---
+            function updateLanguage(lang) {
+                currentLang = lang;
+                const translationData = TRANSLATIONS[lang];
+                document.querySelectorAll('[data-translate-key]').forEach(el => {
+                    const key = el.getAttribute('data-translate-key');
+                    if (translationData[key]) {
+                        let value = translationData[key];
+                        if (typeof value === 'function') {
+                            const cropName = CROP_DATA[selectedCropInput.value]?.name[lang] || '';
+                            value = value(cropName);
+                        }
+                        if (el.placeholder) el.placeholder = value;
+                        else if (el.tagName === 'OPTION' || el.tagName === 'TEXTAREA') el.textContent = value;
+                        else el.innerHTML = value;
+                    }
+                });
+                
+                const selectedCropKey = selectedCropInput.value;
+                if (selectedCropKey && CROP_DATA[selectedCropKey]) {
+                    cropSearchInput.value = CROP_DATA[selectedCropKey].name[currentLang];
+                    updateCropInfoDisplay(selectedCropKey);
+                }
+                if (chatMessages.innerHTML.trim() === '' || !chatMessages.querySelector('.user-message')) {
+                    chatMessages.innerHTML = '';
+                    addMessage('bot', TRANSLATIONS[currentLang].chatbot_welcome);
+                }
+            }
+
+            languageSelect.addEventListener('change', (e) => updateLanguage(e.target.value));
+
+            function initialize() {
+                populateAllData();
+                updateLanguage('en');
+
+                if (localStorage.getItem('isLoggedIn') === 'true') {
+                    handleSuccessfulLogin();
+                } else {
+                    loginOverlay.classList.remove('hidden');
+                }
+
+                const today = new Date();
+                document.getElementById('current-date').textContent = today.toLocaleDateString('en-GB', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+                document.getElementById('planting-date').value = today.toISOString().split('T')[0];
+                document.getElementById('footer-year').textContent = today.getFullYear();
+            }
+
+            // --- MODE SELECTION LOGIC ---
+            function setMode(mode) {
+                currentMode = mode;
+                
+                modeCultivationBtn.classList.remove('active');
+                modeScalingBtn.classList.remove('active');
+                modeProfitabilityBtn.classList.remove('active');
+
+                cultivationInputs.classList.add('hidden');
+                quantityInputGroup.classList.add('hidden');
+                profitCalculatorSection.classList.add('hidden');
+                formSubmitWrapper.classList.remove('hidden');
+                mainFormTitle.classList.remove('hidden');
+                document.getElementById('crop-search-container').classList.remove('hidden');
+
+
+                if (mode === 'cultivation') {
+                    modeCultivationBtn.classList.add('active');
+                    cultivationInputs.classList.remove('hidden');
+                    formSubmitWrapper.querySelector('button').dataset.translateKey = 'generate_plan_btn';
+                } else if (mode === 'scaling') {
+                    modeScalingBtn.classList.add('active');
+                    quantityInputGroup.classList.remove('hidden');
+                    formSubmitWrapper.querySelector('button').dataset.translateKey = 'get_market_report_btn';
+                } else if (mode === 'profitability') {
+                    modeProfitabilityBtn.classList.add('active');
+                    profitCalculatorSection.classList.remove('hidden');
+                    formSubmitWrapper.classList.add('hidden');
+                    mainFormTitle.classList.add('hidden');
+                }
+                updateLanguage(currentLang);
+            }
+            modeCultivationBtn.addEventListener('click', () => setMode('cultivation'));
+            modeScalingBtn.addEventListener('click', () => setMode('scaling'));
+            modeProfitabilityBtn.addEventListener('click', () => setMode('profitability'));
+
+            // --- PROFITABILITY CALCULATOR LOGIC ---
+            function updateProfitCalculator() {
+                const area = parseFloat(document.getElementById('profit-area').value) || 0;
+                const yieldPerAcre = parseFloat(document.getElementById('profit-yield').value) || 0;
+                const pricePerQuintal = parseFloat(document.getElementById('profit-price').value) || 0;
+                const costPerAcre = parseFloat(document.getElementById('profit-cost').value) || 0;
+
+                if (area === 0 && yieldPerAcre === 0 && pricePerQuintal === 0 && costPerAcre === 0) {
+                    document.getElementById('profit-results-section').classList.add('hidden');
+                    return;
+                }
+
+                document.getElementById('profit-results-section').classList.remove('hidden');
+
+                const totalProduction = area * yieldPerAcre;
+                const totalRevenue = totalProduction * pricePerQuintal;
+                const totalCost = area * costPerAcre;
+                const totalProfit = totalRevenue - totalCost;
+
+                document.getElementById('profit-result-production').textContent = `${totalProduction.toLocaleString('en-IN')} ${TRANSLATIONS[currentLang].quintals_unit || 'Quintals'}`;
+                document.getElementById('profit-result-revenue').textContent = `₹ ${totalRevenue.toLocaleString('en-IN')}`;
+                document.getElementById('profit-result-cost').textContent = `₹ ${totalCost.toLocaleString('en-IN')}`;
+                
+                const profitResultEl = document.getElementById('profit-result-profit');
+                profitResultEl.textContent = `₹ ${totalProfit.toLocaleString('en-IN')}`;
+                profitResultEl.classList.remove('text-blue-800', 'text-red-600', 'text-green-600');
+                if (totalProfit > 0) {
+                    profitResultEl.classList.add('text-green-600');
+                } else if (totalProfit < 0) {
+                    profitResultEl.classList.add('text-red-600');
+                } else {
+                    profitResultEl.classList.add('text-blue-800');
+                }
+            }
+            profitInputs.forEach(input => input.addEventListener('input', updateProfitCalculator));
+
+            // --- CHATBOT LOGIC ---
+            chatbotIcon.addEventListener('click', () => chatbotModal.classList.add('active'));
+            closeChatbotBtn.addEventListener('click', () => chatbotModal.classList.remove('active'));
+
+            chatbotForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const userInput = chatbotInput.value.trim();
+                if (userInput) {
+                    addMessage('user', userInput);
+                    chatbotInput.value = '';
+                    getBotResponse(userInput);
+                }
+            });
+
+            function addMessage(sender, text) {
+                const messageElement = document.createElement('div');
+                messageElement.className = `chat-message p-3 rounded-lg mb-2 ${sender === 'user' ? 'bg-blue-500 text-white self-end user-message' : 'bg-gray-200 text-gray-800 self-start'}`;
+                messageElement.innerHTML = text; // Use innerHTML to render line breaks
+                const wrapper = document.createElement('div');
+                wrapper.className = `w-full flex ${sender === 'user' ? 'justify-end' : 'justify-start'}`;
+                wrapper.appendChild(messageElement);
+                chatMessages.appendChild(wrapper);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            function getBotResponse(userInput) {
+                const lowerInput = userInput.toLowerCase();
+                const responses = TRANSLATIONS[currentLang].chatbot_responses;
+                let response = null;
+
+                // Check for 'help' command
+                if (lowerInput === 'help' || lowerInput === 'madad') {
+                    response = responses.help;
+                } else {
+                    const selectedCropKey = selectedCropInput.value;
+                    
+                    // 1. Check for context-aware, crop-specific info
+                    if (selectedCropKey) {
+                        const cropData = CROP_DATA[selectedCropKey];
+                        const cropChatbotInfo = cropData.chatbot_info ? cropData.chatbot_info[currentLang] : null;
+
+                        if (cropChatbotInfo) {
+                             for (const key in cropChatbotInfo.keywords) {
+                                if (cropChatbotInfo.keywords[key].some(keyword => lowerInput.includes(keyword))) {
+                                    response = cropChatbotInfo.responses[key];
+                                    break;
+                                }
+                            }
+                        }
+                        // Check for dynamic data from main object
+                        if (!response) {
+                             if (responses.keywords.season.some(k => lowerInput.includes(k))) {
+                                const seasonInfo = cropData.season;
+                                if(seasonInfo && seasonInfo.length > 0){
+                                     const [startMonth, endMonth] = seasonInfo;
+                                     const startMonthName = new Date(2000, startMonth - 1, 1).toLocaleString(currentLang, { month: 'long' });
+                                     const endMonthName = new Date(2000, endMonth - 1, 1).toLocaleString(currentLang, { month: 'long' });
+                                     response = `${TRANSLATIONS[currentLang].favorable_season}: ${startMonthName} - ${endMonthName}`;
+                                } else {
+                                    response = TRANSLATIONS[currentLang].season_not_available;
+                                }
+                             } else if (responses.keywords.nutrients.some(k => lowerInput.includes(k))) {
+                                 response = cropData.nutrients[currentLang] || TRANSLATIONS[currentLang].nutrients_not_available;
+                             }
+                        }
+                    }
+
+                    // 2. Fallback to general responses if no specific one was found
+                    if (!response) {
+                        for (const key in responses.keywords) {
+                            if (responses.keywords[key].some(keyword => lowerInput.includes(keyword))) {
+                                response = responses[key];
+                                break;
+                            }
+                        }
+                    }
+                }
+                
+                // 3. If still no response, use default
+                if (!response) {
+                    response = responses.default;
+                }
+
+                setTimeout(() => addMessage('bot', response), 500);
+            }
+
+            // --- CROP SEARCH & INFO DISPLAY LOGIC ---
+            function updateCropInfoDisplay(cropKey) {
+                const cropInfo = CROP_DATA[cropKey];
+                let infoHTML = '';
+
+                if (cropInfo && cropInfo.season && cropInfo.season.length > 0) {
+                    const [startMonth, endMonth] = cropInfo.season;
+                    const startMonthName = new Date(2000, startMonth - 1, 1).toLocaleString(currentLang, { month: 'long' });
+                    const endMonthName = new Date(2000, endMonth - 1, 1).toLocaleString(currentLang, { month: 'long' });
+                    infoHTML += `<div><strong>${TRANSLATIONS[currentLang].favorable_season}:</strong> ${startMonthName} - ${endMonthName}</div>`;
+                } else {
+                    infoHTML += `<div><strong>${TRANSLATIONS[currentLang].favorable_season}:</strong> ${TRANSLATIONS[currentLang].season_not_available}</div>`;
+                }
+
+                if (cropInfo && cropInfo.nutrients && cropInfo.nutrients[currentLang]) {
+                    infoHTML += `<div class="mt-2 pt-2 border-t border-blue-200"><strong>${TRANSLATIONS[currentLang].required_nutrients}:</strong> ${cropInfo.nutrients[currentLang]}</div>`;
+                } else {
+                     infoHTML += `<div class="mt-2 pt-2 border-t border-blue-200"><strong>${TRANSLATIONS[currentLang].required_nutrients}:</strong> ${TRANSLATIONS[currentLang].nutrients_not_available}</div>`;
+                }
+
+                cropInfoDisplay.innerHTML = infoHTML;
+                cropInfoDisplay.classList.remove('hidden');
+            }
+
+
+            cropSearchInput.addEventListener('input', () => {
+                const searchTerm = cropSearchInput.value.toLowerCase();
+                if (searchTerm.length === 0) {
+                    searchResultsContainer.classList.add('hidden');
+                    cropInfoDisplay.classList.add('hidden');
+                    selectedCropInput.value = '';
+                    return;
+                }
+                const filteredCrops = Object.keys(CROP_DATA).filter(key => 
+                    CROP_DATA[key].name[currentLang].toLowerCase().includes(searchTerm)
+                );
+                searchResultsContainer.innerHTML = '';
+                if (filteredCrops.length > 0) {
+                    filteredCrops.forEach(key => {
+                        const item = document.createElement('div');
+                        item.textContent = CROP_DATA[key].name[currentLang];
+                        item.className = 'p-2 cursor-pointer search-result-item';
+                        item.dataset.cropKey = key;
+                        searchResultsContainer.appendChild(item);
+                    });
+                    searchResultsContainer.classList.remove('hidden');
+                } else {
+                    searchResultsContainer.classList.add('hidden');
+                }
+            });
+
+            searchResultsContainer.addEventListener('click', (e) => {
+                if (e.target && e.target.dataset.cropKey) {
+                    const cropKey = e.target.dataset.cropKey;
+                    selectedCropInput.value = cropKey;
+                    cropSearchInput.value = CROP_DATA[cropKey].name[currentLang];
+                    searchResultsContainer.classList.add('hidden');
+                    updateCropInfoDisplay(cropKey);
+
+                    // Update profit calculator price
+                    const profitPriceInput = document.getElementById('profit-price');
+                    const mspInfo = MSP_DATA[cropKey];
+                    if (mspInfo && mspInfo.price > 0) {
+                        profitPriceInput.value = mspInfo.price;
+                    } else {
+                        profitPriceInput.value = '';
+                    }
+                    updateProfitCalculator();
+                }
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('#crop-search-container') && !chatbotModal.contains(e.target) && !chatbotIcon.contains(e.target)) {
+                    searchResultsContainer.classList.add('hidden');
+                    chatbotModal.classList.remove('active');
+                }
+            });
+
+            // --- FORM SUBMISSION ---
+            cropForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const formData = new FormData(cropForm);
+                const inputs = Object.fromEntries(formData.entries());
+
+                if (!inputs.crop) {
+                    showAlert(TRANSLATIONS[currentLang].alert_select_crop);
+                    return;
+                }
+                
+                inputSection.classList.add('hidden');
+                loadingSection.classList.remove('hidden');
+
+                setTimeout(() => {
+                    if (currentMode === 'cultivation') {
+                        generateDashboard(inputs);
+                        dashboardSection.classList.remove('hidden');
+                    } else if (currentMode === 'scaling') {
+                        if (!inputs.quantity || inputs.quantity <= 0) {
+                            showAlert(TRANSLATIONS[currentLang].alert_enter_quantity);
+                            inputSection.classList.remove('hidden');
+                            loadingSection.classList.add('hidden');
+                            return;
+                        }
+                        generateScalingReport(inputs);
+                        scalingResultSection.classList.remove('hidden');
+                    }
+                    loadingSection.classList.add('hidden');
+                }, 2000);
+            });
+            
+            // --- CULTIVATION DASHBOARD GENERATION ---
+            function generateDashboard(inputs) {
+                const cropInfo = CROP_DATA[inputs.crop];
+                const plantingDate = new Date(inputs.date);
+                
+                let messages = [];
+                let isSuccess = true;
+
+                // 1. Season Check
+                const plantingMonth = plantingDate.getMonth() + 1;
+                if (cropInfo.season && cropInfo.season.length > 0) {
+                    const [startMonth, endMonth] = cropInfo.season;
+                    if (plantingMonth < startMonth || plantingMonth > endMonth) {
+                        messages.push(TRANSLATIONS[currentLang].analysis_warning_season(new Date(2000, startMonth - 1, 1).toLocaleString(currentLang, { month: 'long' }), new Date(2000, endMonth - 1, 1).toLocaleString(currentLang, { month: 'long' })));
+                        isSuccess = false;
+                    }
+                }
+                
+                // 2. Soil Check
+                if (cropInfo.soil && cropInfo.soil.length > 0 && !cropInfo.soil.includes(inputs.soil)) {
+                     messages.push(TRANSLATIONS[currentLang].analysis_warning_soil(cropInfo.soil.map(s => TRANSLATIONS[currentLang][`soil_${s.toLowerCase()}`]).join(` ${TRANSLATIONS[currentLang].or} `), TRANSLATIONS[currentLang][`soil_${inputs.soil.toLowerCase()}`]));
+                     isSuccess = false;
+                }
+
+                // 3. Nutrient Check
+                if (cropInfo.npk_ranges) {
+                    const ranges = cropInfo.npk_ranges;
+                    const nitrogen = parseFloat(inputs.nitrogen);
+                    const phosphorus = parseFloat(inputs.phosphorus);
+                    const potassium = parseFloat(inputs.potassium);
+
+                    if (!isNaN(nitrogen)) {
+                        if (nitrogen < ranges.n[0]) { messages.push(TRANSLATIONS[currentLang].analysis_warning_n_low(ranges.n[0], ranges.n[1])); isSuccess = false; }
+                        if (nitrogen > ranges.n[1]) { messages.push(TRANSLATIONS[currentLang].analysis_warning_n_high(ranges.n[0], ranges.n[1])); isSuccess = false; }
+                    }
+                     if (!isNaN(phosphorus)) {
+                        if (phosphorus < ranges.p[0]) { messages.push(TRANSLATIONS[currentLang].analysis_warning_p_low(ranges.p[0], ranges.p[1])); isSuccess = false; }
+                        if (phosphorus > ranges.p[1]) { messages.push(TRANSLATIONS[currentLang].analysis_warning_p_high(ranges.p[0], ranges.p[1])); isSuccess = false; }
+                    }
+                     if (!isNaN(potassium)) {
+                        if (potassium < ranges.k[0]) { messages.push(TRANSLATIONS[currentLang].analysis_warning_k_low(ranges.k[0], ranges.k[1])); isSuccess = false; }
+                        if (potassium > ranges.k[1]) { messages.push(TRANSLATIONS[currentLang].analysis_warning_k_high(ranges.k[0], ranges.k[1])); isSuccess = false; }
+                    }
+                }
+                
+                const milestonePlan = (cropInfo.plan['en']) ?? [];
+
+                if (milestonePlan.length === 0) {
+                    let analysisHTML = `<div class="flex items-center bg-blue-100 border-l-4 border-blue-500 p-4 rounded-md"><svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-blue-600 mr-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg><div><h3 class="text-xl font-bold text-blue-800">${TRANSLATIONS[currentLang].no_plan_title}</h3><p class="text-blue-700">${TRANSLATIONS[currentLang].no_plan_text(cropInfo.name[currentLang])}</p></div></div>`;
+                    analysisResult.innerHTML = analysisHTML;
+                    dashboardContent.classList.add('hidden');
+                    return;
+                } else {
+                    dashboardContent.classList.remove('hidden');
+                }
+                
+                let analysisHTML = '';
+                if (isSuccess) {
+                    analysisHTML = `<div class="flex items-center bg-green-100 border-l-4 border-green-500 p-4 rounded-md"><svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-green-600 mr-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg><div><h3 class="text-xl font-bold text-green-800">${TRANSLATIONS[currentLang].analysis_success_title}</h3><p class="text-green-700">${TRANSLATIONS[currentLang].analysis_success_text(cropInfo.name[currentLang])}</p></div></div>`;
+                } else {
+                     analysisHTML = `<div class="flex items-center bg-yellow-100 border-l-4 border-yellow-500 p-4 rounded-md"><svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-yellow-600 mr-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.21 3.03-1.742 3.03H4.42c-1.532 0-2.492-1.696-1.742-3.03l5.58-9.92zM10 13a1 1 0 110-2 1 1 0 010 2zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" /></svg><div><h3 class="text-xl font-bold text-yellow-800">${TRANSLATIONS[currentLang].analysis_caution_title}</h3><ul class="list-disc list-inside text-yellow-700">${messages.map(m => `<li>${m}</li>`).join('')}</ul><p class="text-yellow-700 mt-2">${TRANSLATIONS[currentLang].analysis_caution_text}</p></div></div>`;
+                }
+                analysisResult.innerHTML = analysisHTML;
+                
+                fullPlan = [];
+                const milestoneMap = new Map(milestonePlan.map(item => [item.day, item]));
+                for(let day = 1; day <= cropInfo.duration; day++) {
+                    fullPlan.push(milestoneMap.has(day) ? { day, ...milestoneMap.get(day) } : { day, task: TRANSLATIONS[currentLang].daily_care_task, details: TRANSLATIONS[currentLang].daily_care_details });
+                }
+                
+                timelineContainer.innerHTML = '';
+                milestonePlan.forEach(item => {
+                    const itemDate = new Date(plantingDate);
+                    itemDate.setDate(plantingDate.getDate() + item.day - 1);
+                    const timelineItem = document.createElement('div');
+                    timelineItem.className = 'timeline-item';
+                    timelineItem.innerHTML = `<div class="p-4 bg-gray-50 rounded-lg border border-gray-200"><p class="text-sm font-semibold text-blue-600">${itemDate.toLocaleDateString('en-GB', { month: 'long', day: 'numeric' })} (Day ${item.day})</p><h4 class="font-bold text-lg text-gray-800">${item.task}</h4><p class="text-gray-600 mt-1">${item.details}</p></div>`;
+                    timelineContainer.appendChild(timelineItem);
+                });
+
+                document.getElementById('tips-list').innerHTML = TRANSLATIONS[currentLang].tips_list.map(tip => `<li>${tip}</li>`).join('');
+                updateTodayStatus(inputs, cropInfo, plantingDate);
+                checkWeather();
+            }
+            
+            // --- SCALING REPORT GENERATION ---
+            function generateScalingReport(inputs) {
+                const cropKey = inputs.crop;
+                const cropInfo = CROP_DATA[cropKey];
+                const mspInfo = MSP_DATA[cropKey] || { price: 0 };
+                const quantity = parseFloat(inputs.quantity);
+
+                document.getElementById('scaling-crop-name').textContent = `${TRANSLATIONS[currentLang].report_for} ${quantity} ${TRANSLATIONS[currentLang].quintals_of} ${cropInfo.name[currentLang]}`;
+                document.getElementById('msp-price').textContent = `₹ ${mspInfo.price.toLocaleString('en-IN')} / ${TRANSLATIONS[currentLang].quintal}`;
+                document.getElementById('total-value').textContent = `₹ ${(mspInfo.price * quantity).toLocaleString('en-IN')}`;
+
+                document.getElementById('market-list').innerHTML = TRANSLATIONS[currentLang].markets.map(market => `<li><strong>${market.name}</strong> - ${market.location}</li>`).join('');
+                document.getElementById('logistics-tips-list').innerHTML = TRANSLATIONS[currentLang].logistics_tips.map(tip => `<li>${tip}</li>`).join('');
+            }
+
+
+            // --- DYNAMIC UPDATES ---
+            function updateTodayStatus(inputs, cropInfo, plantingDate) {
+                 const today = new Date();
+                 plantingDate.setHours(0,0,0,0);
+                 today.setHours(0,0,0,0);
+                 const diffTime = today.getTime() - plantingDate.getTime();
+                 const currentDayIndex = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+                 const currentDay = currentDayIndex + 1;
+                 let todayHTML = '';
+                 if (currentDay < 1) {
+                     todayHTML = `<div class="p-4 rounded-lg bg-blue-100"><h4 class="font-bold text-lg text-gray-800">${TRANSLATIONS[currentLang].ready_to_plant_title}</h4><p class="text-gray-700">${TRANSLATIONS[currentLang].ready_to_plant_text(plantingDate.toLocaleDateString('en-GB'))}</p></div>`;
+                 } else if (currentDay > cropInfo.duration) {
+                     todayHTML = `<div class="p-4 rounded-lg bg-green-100"><h4 class="font-bold text-lg text-green-800">${TRANSLATIONS[currentLang].cultivation_complete_title}</h4><p class="text-gray-700">${TRANSLATIONS[currentLang].cultivation_complete_text(cropInfo.name[currentLang])}</p></div>`;
+                 } else {
+                    const todaysTask = fullPlan[currentDayIndex];
+                    const tomorrowsTask = fullPlan[currentDayIndex + 1];
+                    todayHTML = `<div class="space-y-4">`;
+                    if (todaysTask) { todayHTML += `<div class="bg-green-50 border-l-4 border-green-500 p-4 rounded-r-lg"><h4 class="font-bold text-lg text-green-800">${TRANSLATIONS[currentLang].today_task_title} (Day ${todaysTask.day})</h4><p class="font-semibold text-gray-800">${todaysTask.task}</p><p class="mt-1 text-sm text-gray-700">${todaysTask.details}</p></div>`; }
+                    if (tomorrowsTask) { todayHTML += `<div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-r-lg"><h4 class="font-bold text-lg text-blue-800">${TRANSLATIONS[currentLang].tomorrow_plan_title} (Day ${tomorrowsTask.day})</h4><p class="font-semibold text-gray-800">${tomorrowsTask.task}</p><p class="mt-1 text-sm text-gray-700">${tomorrowsTask.details}</p></div>`; } 
+                    else { todayHTML += `<div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-r-lg"><h4 class="font-bold text-lg text-blue-800">${TRANSLATIONS[currentLang].final_stages_title}</h4><p class="text-gray-700">${TRANSLATIONS[currentLang].final_stages_text}</p></div>`; }
+                    todayHTML += `</div>`;
+                 }
+                 todayStatusCard.innerHTML = todayHTML;
+            }
+
+            function checkWeather() {
+                const alertBanner = document.getElementById('weather-alert-banner');
+                const alertText = document.getElementById('weather-alert-text');
+                if (Math.random() < 0.2) {
+                    const alerts = TRANSLATIONS[currentLang].weather_alerts;
+                    alertText.textContent = `${TRANSLATIONS[currentLang].weather_alert_prefix}: ${alerts[Math.floor(Math.random() * alerts.length)]}`;
+                    alertBanner.classList.remove('hidden');
+                } else {
+                    alertBanner.classList.add('hidden');
+                }
+            }
+            
+            // --- FEEDBACK LOGGING ---
+            let feedbackData = [];
+            logFeedbackBtn.addEventListener('click', () => {
+                const healthSelect = document.getElementById('crop-health');
+                const health = healthSelect.options[healthSelect.selectedIndex].text;
+                const notes = document.getElementById('feedback-notes').value;
+                if (!notes && health === TRANSLATIONS[currentLang].health_option_1) {
+                    showAlert(TRANSLATIONS[currentLang].alert_add_notes);
+                    return;
+                }
+                const logEntry = { date: new Date().toLocaleDateString('en-GB'), health, notes };
+                feedbackData.unshift(logEntry);
+                updateFeedbackHistory();
+                document.getElementById('feedback-notes').value = '';
+                logFeedbackBtn.textContent = TRANSLATIONS[currentLang].feedback_logged_btn;
+                logFeedbackBtn.classList.remove('btn-primary');
+                logFeedbackBtn.classList.add('btn-success');
+                setTimeout(() => {
+                     logFeedbackBtn.textContent = TRANSLATIONS[currentLang].log_feedback_btn;
+                     logFeedbackBtn.classList.remove('btn-success');
+                     logFeedbackBtn.classList.add('btn-primary');
+                }, 2000);
+            });
+
+            function updateFeedbackHistory() {
+                if (feedbackData.length === 0) {
+                     feedbackHistory.innerHTML = `<p class="text-gray-500" data-translate-key="no_feedback_text">${TRANSLATIONS[currentLang].no_feedback_text}</p>`;
+                     return;
+                }
+                feedbackHistory.innerHTML = feedbackData.map(entry => `<div class="bg-gray-50 p-2 rounded border"><p class="font-semibold">${entry.date}: <span class="font-normal">${entry.health}</span></p>${entry.notes ? `<p class="text-gray-600 pl-2 border-l-2 border-gray-300 ml-2 mt-1">${entry.notes}</p>` : ''}</div>`).join('');
+            }
+
+            // --- PHOTO ANALYSIS LOGIC ---
+            photoUploadBtn.addEventListener('click', () => photoUploadInput.click());
+            photoUploadInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        photoPreview.src = event.target.result;
+                        photoUploadArea.classList.add('hidden');
+                        photoPreviewArea.classList.remove('hidden');
+                        photoAnalysisResult.classList.add('hidden');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            analyzePhotoBtn.addEventListener('click', () => {
+                photoAnalysisResult.innerHTML = `<div class="flex justify-center items-center p-4"><div class="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-12 w-12"></div><p class="ml-4 font-semibold text-gray-700">${TRANSLATIONS[currentLang].analyzing_photo}</p></div>`;
+                photoAnalysisResult.classList.remove('hidden');
+
+                setTimeout(() => {
+                    const analyses = TRANSLATIONS[currentLang].photo_analysis_responses;
+                    const randomAnalysis = analyses[Math.floor(Math.random() * analyses.length)];
+                    let bgColor, textColor, borderColor, icon;
+
+                    switch(randomAnalysis.type) {
+                        case 'success':
+                            bgColor = 'bg-green-50'; textColor = 'text-green-800'; borderColor = 'border-green-500'; 
+                            icon = `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>`;
+                            break;
+                        case 'warning':
+                             bgColor = 'bg-yellow-50'; textColor = 'text-yellow-800'; borderColor = 'border-yellow-500';
+                             icon = `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.21 3.03-1.742 3.03H4.42c-1.532 0-2.492-1.696-1.742-3.03l5.58-9.92zM10 13a1 1 0 110-2 1 1 0 010 2zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" /></svg>`;
+                            break;
+                        case 'danger':
+                            bgColor = 'bg-red-50'; textColor = 'text-red-800'; borderColor = 'border-red-500';
+                            icon = `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" /></svg>`;
+                            break;
+                    }
+                    
+                    photoAnalysisResult.innerHTML = `
+                        <div class="p-4 rounded-lg flex items-start ${bgColor} ${textColor} border-l-4 ${borderColor}">
+                            ${icon}
+                            <div>
+                                <h4 class="font-bold">${randomAnalysis.title}</h4>
+                                <p class="text-sm">${randomAnalysis.details}</p>
+                            </div>
+                        </div>
+                    `;
+                }, 2500);
+            });
+            
+            // --- RESET ---
+            function handleReset() {
+                 showConfirm(TRANSLATIONS[currentLang].alert_new_plan_confirm, (isConfirmed) => {
+                    if (isConfirmed) {
+                        dashboardSection.classList.add('hidden');
+                        scalingResultSection.classList.add('hidden');
+                        inputSection.classList.remove('hidden');
+
+                        cropForm.reset();
+                        document.getElementById('planting-date').value = new Date().toISOString().split('T')[0];
+                        cropSearchInput.value = '';
+                        selectedCropInput.value = '';
+                        cropInfoDisplay.classList.add('hidden');
+                        feedbackData = [];
+                        updateFeedbackHistory();
+                        photoUploadArea.classList.remove('hidden');
+                        photoPreviewArea.classList.add('hidden');
+                        photoAnalysisResult.classList.add('hidden');
+                        photoUploadInput.value = '';
+                        profitInputs.forEach(input => input.value = '');
+                        updateProfitCalculator();
+                        setMode('cultivation');
+                    }
+                });
+            }
+            document.getElementById('reset-btn-cultivation').addEventListener('click', handleReset);
+            document.getElementById('reset-btn-scaling').addEventListener('click', handleReset);
+
+            // --- POPULATE ALL DATA AND START ---
+            function populateAllData() {
+                Object.assign(TRANSLATIONS, {
+                    'en': {
+                        ministry_title: "Ministry of Agriculture & Farmer Welfare", portal_title: "Digital Farming Portal", portal_subtitle: "Choose your objective to get started.", select_crop_label: "Select Crop",
+                        search_crop_placeholder: "Search for a crop...", planting_date_label: "Planting Date", soil_type_label: "Soil Type", npk_label: "Soil Nutrient Content (NPK)", nitrogen_label: "Nitrogen (kg/ha)", phosphorus_label: "Phosphorus (kg/ha)",
+                        potassium_label: "Potassium (kg/ha)", generate_plan_btn: "Analyze & Generate Plan", get_market_report_btn: "Get Market Report", loading_text_cultivation: "Analyzing Conditions & Preparing Your Custom Crop Calendar...", loading_text_scaling: "Fetching Market Data...",
+                        cultivation_guide_title: "Day-by-Day Cultivation Guide", today_status_title: "Today's Status", log_progress_title: "Log Daily Progress", log_progress_subtitle: "Your feedback helps in tracking crop health.",
+                        crop_health_label: "How does your crop look today?", health_option_1: "Healthy & Thriving", health_option_2: "Slightly Wilted", health_option_3: "Pest Damage Noticed", health_option_4: "Discoloration on Leaves", health_option_5: "Stunted Growth",
+                        log_feedback_btn: "Log Today's Feedback", feedback_logged_btn: "Feedback Logged!", progress_history_title: "Progress History", no_feedback_text: "No feedback logged yet.", new_plan_btn: "Start New Plan", new_report_btn: "Generate New Report",
+                        footer_subtitle: "A Digital India Initiative for empowering farmers.", alert_select_crop: "Please select a crop.", alert_enter_quantity: "Please enter a valid quantity.", alert_add_notes: "Please add some notes or change the health status.",
+                        alert_new_plan_confirm: "Are you sure? This will clear the current dashboard and start over.", analysis_success_title: "GREEN SIGNAL", analysis_success_text: (crop) => `Conditions are optimal for planting ${crop}. Your personalized plan is ready.`,
+                        analysis_caution_title: "CAUTION ADVISED", analysis_caution_text: "Proceeding may result in lower yield. The plan is generated based on ideal conditions.", 
+                        analysis_warning_season: (start, end) => `The selected planting date is outside the recommended season (${start} - ${end}).`,
+                        analysis_warning_soil: (preferred, actual) => `This crop prefers ${preferred} soil, but you have selected ${actual}.`, 
+                        analysis_warning_n_low: (min, max) => `Nitrogen level is low. Recommended: ${min}-${max} kg/ha.`,
+                        analysis_warning_n_high: (min, max) => `Nitrogen level is high. Recommended: ${min}-${max} kg/ha.`,
+                        analysis_warning_p_low: (min, max) => `Phosphorus level is low. Recommended: ${min}-${max} kg/ha.`,
+                        analysis_warning_p_high: (min, max) => `Phosphorus level is high. Recommended: ${min}-${max} kg/ha.`,
+                        analysis_warning_k_low: (min, max) => `Potassium level is low. Recommended: ${min}-${max} kg/ha.`,
+                        analysis_warning_k_high: (min, max) => `Potassium level is high. Recommended: ${min}-${max} kg/ha.`,
+                        or: "or", daily_care_task: "Daily Monitoring & Care", daily_care_details: "No major task scheduled. Perform general crop monitoring.",
+                        today_task_title: "Today's Main Task", tomorrow_plan_title: "Tomorrow's Plan", final_stages_title: "Final Stages", final_stages_text: "The crop is maturing. Prepare for harvest.", ready_to_plant_title: "Ready to Plant!", ready_to_plant_text: (date) => `Your plan starts on your planting date: ${date}.`,
+                        cultivation_complete_title: "Cultivation Complete!", cultivation_complete_text: (crop) => `Your ${crop} crop cycle has finished. Congratulations!`, weather_alert_prefix: "WEATHER ALERT",
+                        weather_alerts: ["Heavy Rainfall Warning", "Cyclone Alert: High Winds Expected"], no_plan_title: "Information", no_plan_text: (crop) => `A detailed day-by-day cultivation plan for ${crop} is not yet available.`, feedback_notes_placeholder: "Add any additional notes...",
+                        soil_loamy: "Loamy", soil_sandy: "Sandy", soil_clay: "Clay", soil_silt: "Silt", soil_alluvial: "Alluvial",
+                        chatbot_title: "AI Agro Assistant", chatbot_subtitle: "Ask me anything!", chatbot_placeholder: "Type 'help' for topics", chatbot_welcome: "Hello! I can answer questions about the selected crop. How can I help?",
+                        chatbot_responses: {
+                            "fertilizer": "Use a balanced NPK mix based on your soil test. Apply in split doses as per the plan.",
+                            "water": "Water early in the morning. Ensure deep watering but avoid waterlogging.",
+                            "soil": "Improve soil with organic compost. A soil test every 2-3 years is recommended.",
+                            "help": "I can answer questions about: <br>- Pests <br>- Diseases <br>- Watering <br>- Fertilizer <br>- Weeds <br>- Sowing <br>- Harvesting <br>- Soil <br>- Season <br>- Nutrients <br>Please select a crop first for specific advice!",
+                            "default": "I'm sorry, I can't answer that yet. Try asking about pests, diseases, watering, or type 'help' to see what I know.",
+                            "keywords": {
+                                "fertilizer": ["fertilizer", "khad", "manure"],
+                                "water": ["water", "irrigation", "paani"],
+                                "soil": ["soil", "mitti"],
+                                "season": ["season", "mausam", "time to grow", "when to plant"],
+                                "nutrients": ["nutrient", "requirement", "poshan"]
+                            }
+                        },
+                        mode_cultivation: "Cultivation", mode_scaling: "Scaling", mode_profitability: "Profitability", quantity_label: "Quantity (Quintals)", quantity_placeholder: "e.g., 50",
+                        upload_title: "AI Photo Analysis", upload_subtitle: "Upload a photo for AI-powered health analysis.", upload_btn: "Select File", tips_title: "Tips for Better Yield",
+                        tips_list: ["Ensure proper soil aeration.", "Use mulch to retain moisture and control weeds.", "Implement integrated pest management (IPM).", "Test your soil pH and nutrient levels annually."],
+                        scaling_title: "Market Scaling Report", price_title: "Pricing Information", msp_label: "Govt. Approved MSP (per Quintal)", total_value_label: "Estimated Total Value", market_title: "Nearby Markets (Mandis)", logistics_title: "Logistics & Selling Tips",
+                        report_for: "Report for", quintals_of: "Quintals of", quintal: "Quintal",
+                        markets: [{name: "Unit-I Market", location: "Bhubaneswar"}, {name: "Jatni Mandi", location: "Jatni, Khordha"}, {name: "Pipli Market", location: "Pipli, Puri"}],
+                        logistics_tips: ["Grade your produce for better pricing.", "Use proper packaging to avoid damage during transport.", "Check market prices a day before selling.", "Connect with local farmer producer organizations (FPOs)."],
+                        login_title: "CropCast Portal Login", login_subtitle: "Sign in to access your farming dashboard.", email_label: "Email Address", send_otp_btn: "Send OTP", verify_otp_btn: "Verify OTP", otp_label: "Enter OTP", resend_otp: "Resend OTP", no_account: "Don't have an account?", sign_up: "Sign Up", welcome_user: "Welcome, Farmer!", logout: "Logout",
+                        otp_sent_alert: "OTP Sent!  ", invalid_otp_alert: "Invalid OTP. Please try again.", invalid_email_alert: "Please enter a valid email address.",
+                        favorable_season: "Favorable Season", season_not_available: "Not Available",
+                        required_nutrients: "Main Nutrients Required", nutrients_not_available: "General balanced nutrients recommended.",
+                        analyze_btn: "Analyze Photo", analyzing_photo: "Analyzing... please wait.",
+                        photo_analysis_responses: [
+                            { type: 'success', title: 'Healthy Plant Detected', details: 'The plant appears healthy and well-nourished. Continue following the cultivation plan.' },
+                            { type: 'warning', title: 'Potential Nitrogen Deficiency', details: 'Slight yellowing of leaves detected. Ensure the next dose of Nitrogen is applied on schedule.' },
+                            { type: 'danger', title: 'Pest Activity Suspected', details: 'Small spots on leaves may indicate pest activity. Recommendation: Inspect for aphids and consider a neem oil spray.' }
+                        ],
+                        profit_calculator_title: "Profitability Calculator", profit_area_label: "Area (Acres)", profit_yield_label: "Yield (Quintals/Acre)", profit_price_label: "Market Price (₹/Quintal)", profit_cost_label: "Cost (₹/Acre)",
+                        profit_results_title: "Estimated Results", profit_total_revenue: "Total Revenue", profit_total_cost: "Total Cost", profit_total_profit: "Estimated Profit", profit_total_production: "Total Production", quintals_unit: "Quintals",
+                        main_form_title: "Create Your Plan or Report"
+                    }
+                });
+
+                // Initialize language objects before assigning to them
+                TRANSLATIONS['hi'] = {};
+                TRANSLATIONS['hin'] = {};
+                TRANSLATIONS['or'] = {};
+
+                // Add other languages by copying 'en' and translating the values.
+                 Object.assign(TRANSLATIONS['hi'], {...TRANSLATIONS['en'], ...{
+                    ministry_title: "कृषि एवं किसान कल्याण मंत्रालय", portal_title: "डिजिटल खेती पोर्टल", portal_subtitle: "शुरू करने के लिए अपना उद्देश्य चुनें।", mode_cultivation: "खेती", mode_scaling: "बिक्री", mode_profitability: "लाभप्रदता", select_crop_label: "फसल चुनें",
+                    planting_date_label: "रोपण तिथि", soil_type_label: "मिट्टी का प्रकार", npk_label: "मिट्टी पोषक तत्व (एनपीके)", nitrogen_label: "नाइट्रोजन (किग्रा/हेक्टेयर)", phosphorus_label: "फास्फोरस (किग्रा/हेक्टेयर)", potassium_label: "पोटेशियम (किग्रा/हेक्टेयर)",
+                    soil_loamy: "दोमट", soil_sandy: "रेतीली", soil_clay: "चिकनी", soil_silt: "गाद", soil_alluvial: "जलोढ़",
+                    generate_plan_btn: "योजना बनाएं", get_market_report_btn: "मार्केट रिपोर्ट प्राप्त करें", loading_text_cultivation: "स्थितियों का विश्लेषण हो रहा है...", loading_text_scaling: "बाजार डेटा प्राप्त किया जा रहा है...", quantity_label: "मात्रा (क्विंटल)",
+                    alert_select_crop: "कृपया एक फसल चुनें।", alert_enter_quantity: "कृपया एक वैध मात्रा दर्ज करें।", alert_new_plan_confirm: "क्या आप निश्चित हैं? यह वर्तमान डैशबोर्ड को साफ़ कर देगा।",
+                    scaling_title: "बाजार बिक्री रिपोर्ट", price_title: "मूल्य निर्धारण जानकारी", msp_label: "सरकार द्वारा अनुमोदित MSP (प्रति क्विंटल)", total_value_label: "अनुमानित कुल मूल्य", market_title: "आस-पास के बाजार (मंडी)", logistics_title: "लॉजिस्टिक्स और बिक्री टिप्स",
+                    report_for: "रिपोर्ट", quintals_of: "क्विंटल", quintal: "क्विंटल",
+                    markets: [{name: "यूनिट-I मार्केट", location: "भुवनेश्वर"}, {name: "जाटनी मंडी", location: "जाटनी, खोरधा"}, {name: "पिप्पली मार्केट", location: "पिप्पली, पुरी"}],
+                    logistics_tips: ["बेहतर मूल्य के लिए अपनी उपज की ग्रेडिंग करें।", "परिवहन के दौरान क्षति से बचने के लिए उचित पैकेजिंग का उपयोग करें।", "बेचने से एक दिन पहले बाजार की कीमतें जांचें।", "स्थानीय किसान उत्पादक संगठनों (FPO) से जुड़ें।"],
+                    upload_title: "एआई फोटो विश्लेषण", upload_subtitle: "एआई-संचालित स्वास्थ्य विश्लेषण के लिए एक फोटो अपलोड करें।", upload_btn: "फ़ाइल चुनें", tips_title: "बेहतर उपज के लिए टिप्स",
+                    tips_list: ["उचित मिट्टी वातन सुनिश्चित करें।", "नमी बनाए रखने और खरपतवारों को नियंत्रित करने के लिए मल्च का उपयोग करें।", "एकीकृत कीट प्रबंधन (IPM) लागू करें।", "सालाना अपनी मिट्टी का पीएच और पोषक तत्व स्तर का परीक्षण करें।"],
+                    profit_calculator_title: "लाभ कैलकुलेटर", profit_area_label: "क्षेत्र (एकड़)", profit_yield_label: "उपज (क्विंटल/एकड़)", profit_price_label: "बाजार मूल्य (₹/क्विंटल)", profit_cost_label: "लागत (₹/एकड़)",
+                    profit_results_title: "अनुमानित परिणाम", profit_total_revenue: "कुल राजस्व", profit_total_cost: "कुल लागत", profit_total_profit: "अनुमानित लाभ", profit_total_production: "कुल उत्पादन", quintals_unit: "क्विंटल",
+                    main_form_title: "अपनी योजना या रिपोर्ट बनाएं"
+                }});
+                 Object.assign(TRANSLATIONS['hin'], {...TRANSLATIONS['en'], ...{
+                    ministry_title: "Ministry of Krishi & Kisan Kalyan", portal_title: "Digital Kheti Portal", portal_subtitle: "Shuru karne ke liye apna objective chunein.", mode_cultivation: "Kheti", mode_scaling: "Bechna", mode_profitability: "Profitability", select_crop_label: "Fasal Chunein",
+                    planting_date_label: "Planting Date", soil_type_label: "Mitti ka Type", npk_label: "Mitti ke Nutrients (NPK)", nitrogen_label: "Nitrogen (kg/ha)", phosphorus_label: "Phosphorus (kg/ha)", potassium_label: "Potassium (kg/ha)",
+                    soil_loamy: "Domat", soil_sandy: "Retili", soil_clay: "Chikni", soil_silt: "Gaad", soil_alluvial: "Jalodh",
+                    generate_plan_btn: "Plan Banayein", get_market_report_btn: "Market Report Paayein", loading_text_cultivation: "Conditions analyze ho rahi hain...", loading_text_scaling: "Market data laaya ja raha hai...", quantity_label: "Quantity (Quintal)",
+                    alert_select_crop: "Please ek fasal chunein.", alert_enter_quantity: "Please sahi quantity daalein.", alert_new_plan_confirm: "Pakka? Isse current dashboard clear ho jayega.",
+                    scaling_title: "Market Scaling Report", price_title: "Price ki Jaankari", msp_label: "Sarkari MSP (per Quintal)", total_value_label: "Anumanit Total Value", market_title: "Aas-Paas ki Mandiyan", logistics_title: "Logistics & Selling Tips",
+                    report_for: "Report", quintals_of: "Quintal", quintal: "Quintal",
+                    markets: [{name: "Unit-I Market", location: "Bhubaneswar"}, {name: "Jatni Mandi", location: "Jatni, Khordha"}, {name: "Pipli Market", location: "Pipli, Puri"}],
+                    logistics_tips: ["Behtar daam ke liye apne maal ko grade karein.", "Transport mein nuksan se bachne ke liye sahi packaging ka istemal karein.", "Bechne se ek din pehle market rate check karein.", "Local FPOs se judein."],
+                    upload_title: "AI Photo Analysis", upload_subtitle: "AI se health check ke liye photo upload karein.", upload_btn: "File Chunein", tips_title: "Behtar Paidaavar ke liye Tips",
+                    tips_list: ["Mitti mein hawa ka sahi sanchar sunishchit karein.", "Nami banaye rakhne aur ghas-phus ko control karne ke liye mulch ka istemal karein.", "Integrated Pest Management (IPM) लागू karein.", "Har saal apni mitti ka pH aur nutrient level test karayein."],
+                    profit_calculator_title: "Profit Calculator", profit_area_label: "Area (Acres)", profit_yield_label: "Yield (Quintals/Acre)", profit_price_label: "Market Price (₹/Quintal)", profit_cost_label: "Cost (₹/Acre)",
+                    profit_results_title: "Estimated Results", profit_total_revenue: "Total Revenue", profit_total_cost: "Total Cost", profit_total_profit: "Estimated Profit", profit_total_production: "Total Production", quintals_unit: "Quintals",
+                    main_form_title: "Apna Plan ya Report Banayein"
+                }});
+                Object.assign(TRANSLATIONS['or'], {...TRANSLATIONS['en'], ...{
+                    ministry_title: "କୃଷି ଏବଂ କୃଷକ କଲ୍ୟାଣ ମନ୍ତ୍ରଣାଳୟ", portal_title: "ଡିଜିଟାଲ୍ ଚାଷ ପୋର୍ଟାଲ୍", portal_subtitle: "ଆରମ୍ଭ କରିବାକୁ ଆପଣଙ୍କର ଉଦ୍ଦେଶ୍ୟ ବାଛନ୍ତୁ |", mode_cultivation: "ଚାଷ", mode_scaling: "ବିକ୍ରୟ", mode_profitability: "ଲାଭ", select_crop_label: "ଫସଲ ବାଛନ୍ତୁ",
+                    planting_date_label: "ରୋପଣ ତାରିଖ", soil_type_label: "ମୃତ୍ତିକା ପ୍ରକାର", npk_label: "ମୃତ୍ତିକା ପୋଷକ ତତ୍ତ୍ୱ (NPK)", nitrogen_label: "ନାଇଟ୍ରୋଜେନ୍ (kg/ha)", phosphorus_label: "ଫସଫରସ୍ (kg/ha)", potassium_label: "ପୋଟାସିୟମ୍ (kg/ha)",
+                    soil_loamy: "ଦୋରସା", soil_sandy: "ବାଲିଆ", soil_clay: "ମଟାଳ", soil_silt: "ପଟୁ", soil_alluvial: "ପଟୁମାଟି",
+                    generate_plan_btn: "ଯୋଜନା ପ୍ରସ୍ତୁତ କରନ୍ତୁ", get_market_report_btn: "ବଜାର ରିପୋର୍ଟ ପାଆନ୍ତୁ", loading_text_cultivation: "ଅବସ୍ଥା ବିଶ୍ଳେଷଣ କରାଯାଉଛି...", loading_text_scaling: "ବଜାର ତଥ୍ୟ ଅଣାଯାଉଛି...", quantity_label: "ପରିମାଣ (କ୍ୱିଣ୍ଟାଲ୍)",
+                    alert_select_crop: "ଦୟାକରି ଏକ ଫସଲ ବାଛନ୍ତୁ |", alert_enter_quantity: "ଦୟାକରି ଏକ ବୈଧ ପରିମାଣ ପ୍ରବେଶ କରନ୍ତୁ |", alert_new_plan_confirm: "ଆପଣ ନିଶ୍ଚିତ କି? ଏହା ସାମ୍ପ୍ରତିକ ଡ୍ୟାସବୋର୍ଡ ସଫା କରିଦେବ |",
+                    scaling_title: "ବଜାର ସ୍କେଲିଂ ରିପୋର୍ଟ", price_title: "ମୂଲ୍ୟ ସୂଚନା", msp_label: "ସରକାରୀ ଅନୁମୋଦିତ MSP (ପ୍ରତି କ୍ୱିଣ୍ଟାଲ୍)", total_value_label: "ଆନୁମାନିକ ମୋଟ ମୂଲ୍ୟ", market_title: "ନିକଟବର୍ତ୍ତୀ ବଜାର (ମଣ୍ଡି)", logistics_title: "ଲଜିଷ୍ଟିକ୍ସ ଏବଂ ବିକ୍ରୟ ଟିପ୍ସ",
+                    report_for: "ପାଇଁ ରିପୋର୍ଟ", quintals_of: "କ୍ୱିଣ୍ଟାଲ୍", quintal: "କ୍ୱିଣ୍ଟାଲ୍",
+                    markets: [{name: "ୟୁନିଟ୍-I ବଜାର", location: "ଭୁବନେଶ୍ୱର"}, {name: "ଜଟଣୀ ମଣ୍ଡି", location: "ଜଟଣୀ, ଖୋର୍ଦ୍ଧା"}, {name: "ପିପିଲି ବଜାର", location: "ପିପିଲି, ପୁରୀ"}],
+                    logistics_tips: ["ଉତ୍ତମ ମୂଲ୍ୟ ପାଇଁ ଆପଣଙ୍କ ଉତ୍ପାଦକୁ ଗ୍ରେଡ୍ କରନ୍ତୁ |", "ପରିବହନ ସମୟରେ କ୍ଷତିରୁ ବଞ୍ଚିବା ପାଇଁ ଉପଯୁକ୍ତ ପ୍ୟାକେଜିଂ ବ୍ୟବହାର କରନ୍ତୁ |", "ବିକ୍ରୟ କରିବାର ଗୋଟିଏ ଦିନ ପୂର୍ବରୁ ବଜାର ମୂଲ୍ୟ ଯାଞ୍ଚ କରନ୍ତୁ |", "ସ୍ଥାନୀୟ କୃଷକ ଉତ୍ପାଦକ ସଂଗଠନ (FPOs) ସହିତ ଯୋଗାଯୋଗ କରନ୍ତୁ |"],
+                    upload_title: "AI ଫଟୋ ବିଶ୍ଳେଷଣ", upload_subtitle: "AI-ଚାଳିତ ସ୍ୱାସ୍ଥ୍ୟ ବିଶ୍ଳେଷଣ ପାଇଁ ଏକ ଫଟୋ ଅପଲୋଡ୍ କରନ୍ତୁ |", upload_btn: "ଫାଇଲ୍ ଚୟନ କରନ୍ତୁ", tips_title: "ଉନ୍ନତ ଅମଳ ପାଇଁ ଟିପ୍ସ",
+                    tips_list: ["ଉପଯୁକ୍ତ ମୃତ୍ତିକା ବାୟୁ ଚଳାଚଳ ସୁନିଶ୍ଚିତ କରନ୍ତୁ |", "ଆର୍ଦ୍ରତା ବଜାୟ ରଖିବା ଏବଂ ଅନାବନା ଗଛକୁ ନିୟନ୍ତ୍ରଣ କରିବା ପାଇଁ ମଲ୍ଚ ବ୍ୟବହାର କରନ୍ତୁ |", "ସମନ୍ୱିତ କୀଟ ପରିଚାଳନା (IPM) କାର୍ଯ୍ୟକାରୀ କରନ୍ତୁ |", "ପ୍ରତିବର୍ଷ ଆପଣଙ୍କ ମାଟିର pH ଏବଂ ପୋଷକ ସ୍ତର ପରୀକ୍ଷା କରନ୍ତୁ |"],
+                    profit_calculator_title: "ଲାଭ କାଲକୁଲେଟର", profit_area_label: "କ୍ଷେତ୍ର (ଏକର)", profit_yield_label: "ଅମଳ (କ୍ୱିଣ୍ଟାଲ୍/ଏକର)", profit_price_label: "ବଜାର ମୂଲ୍ୟ (₹/କ୍ୱିଣ୍ଟାଲ୍)", profit_cost_label: "ଖର୍ଚ୍ଚ (₹/ଏକର)",
+                    profit_results_title: "ଆନୁମାନିକ ଫଳାଫଳ", profit_total_revenue: "ମୋଟ ରାଜସ୍ୱ", profit_total_cost: "ମୋଟ ଖର୍ଚ୍ଚ", profit_total_profit: "ଆନୁମାନିକ ଲାଭ", profit_total_production: "ମୋଟ ଉତ୍ପାଦନ", quintals_unit: "କ୍ୱିଣ୍ଟାଲ୍",
+                    main_form_title: "ଆପଣଙ୍କ ଯୋଜନା କିମ୍ବା ରିପୋର୍ଟ ସୃଷ୍ଟି କରନ୍ତୁ"
+                }});
+
+
+                Object.assign(CROP_DATA, {
+                    'Tomato': { 
+                        name: { en: "Tomato", hi: "टमाटर", hin: "Tamatar", or: "ଟମାଟୋ" }, 
+                        season: [3, 8], soil: ["Loamy", "Alluvial"], duration: 90, 
+                        npk_ranges: { n: [100, 150], p: [60, 80], k: [150, 200] },
+                        nutrients: { en: "High Potassium, Moderate Nitrogen & Phosphorus.", hi: "उच्च पोटेशियम, मध्यम नाइट्रोजन और फास्फोरस।", hin: "High Potassium, Moderate Nitrogen & Phosphorus.", or: "ଉଚ୍ଚ ପୋଟାସିୟମ୍, ମଧ୍ୟମ ନାଇଟ୍ରୋଜେନ୍ ଏବଂ ଫସଫରସ୍ |" },
+                        plan: { en: [ { day: 1, task: "Sowing", details: "Prepare nursery beds. Sow seeds 0.5cm deep." }, { day: 25, task: "Transplanting", details: "Transplant seedlings to the main field." }, { day: 45, task: "Fertilizer - 1st Dose", details: "Apply first top dressing of Nitrogen." }, { day: 80, task: "Harvesting Begins", details: "Start harvesting mature, red fruits." } ] },
+                        chatbot_info: {
+                            en: {
+                                responses: {
+                                    pest: "Common pests for tomatoes are Aphids and Whiteflies. Use a neem oil spray as a preventive measure.",
+                                    disease: "Watch out for Early Blight, identifiable by brown spots on lower leaves. Ensure good air circulation."
+                                },
+                                keywords: {
+                                    pest: ["pest", "insect", "kida"],
+                                    disease: ["disease", "bimari", "infection"]
+                                }
+                            }
+                        }
+                    },
+                    'Rice': { 
+                        name: { en: "Rice (Kharif)", hi: "चावल (खरीफ)", hin: "Chawal (Kharif)", or: "ଧାନ (ଖରିଫ)" }, 
+                        season: [6, 10], soil: ["Clay", "Loamy"], duration: 120, 
+                        npk_ranges: { n: [120, 150], p: [50, 70], k: [50, 70] },
+                        nutrients: { en: "High Nitrogen during vegetative stage.", hi: "वनस्पति चरण के दौरान उच्च नाइट्रोजन।", hin: "Vegetative stage mein High Nitrogen.", or: "ବୃକ୍ଷର ବୃଦ୍ଧି ସମୟରେ ଉଚ୍ଚ ନାଇଟ୍ରୋଜେନ୍ |" },
+                        plan: { en: [{ day: 1, task: "Nursery Sowing", details: "Sow seeds in a well-prepared nursery bed." }, { day: 21, task: "Transplanting", details: "Transplant seedlings into the puddled main field." }] },
+                         chatbot_info: {
+                            en: {
+                                responses: {
+                                    pest: "Stem borer is a major pest for rice. Use pheromone traps to monitor and control.",
+                                    disease: "Blast is a common fungal disease. Use disease-resistant varieties if available in your area."
+                                },
+                                keywords: {
+                                    pest: ["pest", "insect", "kida"],
+                                    disease: ["disease", "bimari", "infection"]
+                                }
+                            }
+                        }
+                    },
+                    'Wheat': { 
+                        name: { en: "Wheat (Rabi)", hi: "गेहूँ (रबी)", hin: "Gehu (Rabi)", or: "ଗହମ (ରବି)" }, 
+                        season: [10, 12], soil: ["Loamy", "Alluvial"], duration: 130, 
+                        npk_ranges: { n: [120, 150], p: [50, 70], k: [40, 60] },
+                        nutrients: { en: "Balanced NPK, emphasis on Nitrogen.", hi: "संतुलित एनपीके, नाइट्रोजन पर जोर।", hin: "Balanced NPK, Nitrogen par zor.", or: "ସନ୍ତୁଳିତ NPK, ନାଇଟ୍ରୋଜେନ୍ ଉପରେ ଗୁରୁତ୍ୱ |" },
+                        plan: { en: [{ day: 1, task: "Sowing", details: "Sow seeds in a well-ploughed field." }, { day: 21, task: "First Irrigation", details: "Provide the first light irrigation at CRI stage." }] } },
+                    'Potato': { 
+                        name: { en: "Potato", hi: "आलू", hin: "Aloo", or: "ଆଳୁ" }, 
+                        season: [10, 11], soil: ["Sandy", "Loamy"], duration: 100, 
+                        npk_ranges: { n: [100, 150], p: [80, 100], k: [150, 200] },
+                        nutrients: { en: "High Potassium and Phosphorus for tuber development.", hi: "कंद विकास के लिए उच्च पोटेशियम और फास्फोरस।", hin: "Tuber development ke liye High Potassium & Phosphorus.", or: "କନ୍ଦମୂଳ ବିକାଶ ପାଇଁ ଉଚ୍ଚ ପୋଟାସିୟମ୍ ଏବଂ ଫସଫରସ୍ |" },
+                        plan: { en: [{ day: 1, task: "Planting", details: "Plant seed tubers on ridges." }, { day: 25, task: "Earthing Up", details: "First earthing up to cover emerging plants." }] } },
+                    'Apple': { name: { en: "Apple", hi: "सेब", hin: "Seb", or: "ସେଓ" }, season: [], soil: [], duration: 0, plan: { en: [] } },
+                    'Banana': { name: { en: "Banana", hi: "केला", hin: "Kela", or: "କଦଳୀ" }, season: [], soil: [], duration: 0, plan: { en: [] } },
+                    'Carrot': { name: { en: "Carrot", hi: "गाजर", hin: "Gajar", or: "ଗାଜର" }, season: [], soil: [], duration: 0, plan: { en: [] } },
+                    'Onion': { name: { en: "Onion", hi: "प्याज", hin: "Pyaaz", or: "ପିଆଜ" }, season: [], soil: [], duration: 0, plan: { en: [] } },
+                    'Mango': { name: { en: "Mango", hi: "आम", hin: "Aam", or: "ଆମ୍ବ" }, season: [], soil: [], duration: 0, plan: { en: [] } },
+                    'Grapes': { name: { en: "Grapes", hi: "अंगूर", hin: "Angoor", or: "ଅଙ୍ଗୁର" }, season: [], soil: [], duration: 0, plan: { en: [] } },
+                    'Sugarcane': { name: { en: "Sugarcane", hi: "गन्ना", hin: "Ganna", or: "ଆଖୁ" }, season: [], soil: [], duration: 0, plan: { en: [] } },
+                    'Cotton': { name: { en: "Cotton", hi: "कपास", hin: "Kapas", or: "କପା" }, season: [], soil: [], duration: 0, plan: { en: [] } },
+                    'Cauliflower': { name: { en: "Cauliflower", hi: "फूलगोभी", hin: "Phool Gobhi", or: "ଫୁଲକୋବି" }, season: [], soil: [], duration: 0, plan: { en: [] } }
+                });
+
+                Object.assign(MSP_DATA, {
+                    'Rice': { price: 2183 },
+                    'Wheat': { price: 2275 },
+                    'Tomato': { price: 1500 }, // Simulated
+                    'Potato': { price: 1300 }, // Simulated
+                    'Onion': { price: 1800 }  // Simulated
+                });
+            }
+
+            initialize();
+        });
+    </script>
+</body>
+</html>
+
