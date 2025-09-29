@@ -196,10 +196,10 @@
                 <div class="flex items-center space-x-3">
                     <!-- SVG Logo inspired by Indian Government emblems -->
                     <svg class="h-12 w-12" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z" fill="white" opacity="0.3"></path>
-                      <path d="M12 4c-4.41 0-8 3.59-8 8s3.59 8 8 8 8-3.59 8-8-3.59-8-8-8zm0 14.5c-3.59 0-6.5-2.91-6.5-6.5s2.91-6.5 6.5-6.5 6.5 2.91 6.5 6.5-2.91 6.5-6.5 6.5zm-1.5-12.5l3 3h-6l3-3zm3 11l-3-3v6l3-3zM6.5 12l3 3v-6l-3 3z" fill="#FF9933"></path>
-                      <path d="M12 12m-3 0a3 3 0 106 0 3 3 0 10-6 0" fill="#FFFFFF"></path>
-                      <path d="M12 12m-2 0a2 2 0 104 0 2 2 0 10-4 0" fill="#138808"></path>
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z" fill="white" opacity="0.3"></path>
+                        <path d="M12 4c-4.41 0-8 3.59-8 8s3.59 8 8 8 8-3.59 8-8-3.59-8-8-8zm0 14.5c-3.59 0-6.5-2.91-6.5-6.5s2.91-6.5 6.5-6.5 6.5 2.91 6.5 6.5-2.91 6.5-6.5 6.5zm-1.5-12.5l3 3h-6l3-3zm3 11l-3-3v6l3-3zM6.5 12l3 3v-6l-3 3z" fill="#FF9933"></path>
+                        <path d="M12 12m-3 0a3 3 0 106 0 3 3 0 10-6 0" fill="#FFFFFF"></path>
+                        <path d="M12 12m-2 0a2 2 0 104 0 2 2 0 10-4 0" fill="#138808"></path>
                     </svg>
                     <div>
                         <h1 class="text-2xl font-bold tracking-wider">CROPCAST</h1>
@@ -208,7 +208,7 @@
                 </div>
                 <div id="header-right-content" class="text-right">
                     <p id="current-date" class="font-semibold"></p>
-                    <p id="current-location" class="text-sm opacity-80">Bhubaneswar, Odisha</p>
+                    <p id="current-location" class="text-sm opacity-80"></p>
                 </div>
             </div>
         </header>
@@ -232,6 +232,12 @@
                             <option value="or">ଓଡ଼ିଆ</option>
                         </select>
                     </div>
+                </div>
+
+                <!-- Location Input -->
+                <div class="mb-6">
+                    <label for="location-input" class="block text-sm font-medium text-gray-700 mb-1" data-translate-key="location_label">Your Location</label>
+                    <input type="text" id="location-input" name="location" class="w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500" data-translate-key="location_placeholder" placeholder="e.g., Jamshedpur, Jharkhand">
                 </div>
 
                 <!-- Mode Selector -->
@@ -341,7 +347,7 @@
                             </div>
                         </div>
                     </div>
-                     
+                    
                     <!-- Submit Button Wrapper-->
                     <div id="form-submit-wrapper" class="md:col-span-2 text-center mt-6">
                         <button type="submit" id="form-submit-btn" class="w-full md:w-1/2 btn-primary font-bold py-3 px-4 rounded-lg shadow-lg transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-blue-300" data-translate-key="generate_plan_btn">
@@ -364,7 +370,7 @@
                 <!-- Weather Alert Banner -->
                 <div id="weather-alert-banner" class="hidden bg-red-500 text-white p-4 rounded-lg mb-6 flex items-center justify-center space-x-3 alert-banner">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" viewBox="0 0 20 20" fill="currentColor">
-                      <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.21 3.03-1.742 3.03H4.42c-1.532 0-2.492-1.696-1.742-3.03l5.58-9.92zM10 13a1 1 0 110-2 1 1 0 010 2zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                        <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.21 3.03-1.742 3.03H4.42c-1.532 0-2.492-1.696-1.742-3.03l5.58-9.92zM10 13a1 1 0 110-2 1 1 0 010 2zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
                     </svg>
                     <p class="font-bold text-lg" id="weather-alert-text"></p>
                 </div>
@@ -577,6 +583,8 @@
             const searchResultsContainer = document.getElementById('search-results');
             const dashboardContent = document.getElementById('dashboard-content');
             const cropInfoDisplay = document.getElementById('crop-info-display');
+            const locationInput = document.getElementById('location-input');
+            const currentLocationDisplay = document.getElementById('current-location');
             
             // Mode elements
             const modeCultivationBtn = document.getElementById('mode-cultivation');
@@ -630,8 +638,14 @@
                 appContainer.classList.remove('hidden');
                 
                 const headerRight = document.getElementById('header-right-content');
-                headerRight.innerHTML = `<p class="font-semibold" data-translate-key="welcome_user">Welcome, Farmer!</p><a href="#" id="logout-btn" class="text-sm text-blue-200 hover:underline" data-translate-key="logout">Logout</a>`;
+                // We keep the date and location, just add the welcome message and logout
+                const dateHtml = `<p id="current-date" class="font-semibold">${document.getElementById('current-date').textContent}</p>`;
+                const locationHtml = `<p id="current-location" class="text-sm opacity-80">${currentLocationDisplay.textContent}</p>`;
+                const welcomeHtml = `<p class="font-semibold" data-translate-key="welcome_user">Welcome, Farmer!</p>`;
+                const logoutHtml = `<a href="#" id="logout-btn" class="text-sm text-blue-200 hover:underline" data-translate-key="logout">Logout</a>`;
 
+                headerRight.innerHTML = `${dateHtml}${locationHtml}${welcomeHtml}${logoutHtml}`;
+                
                 document.getElementById('logout-btn').addEventListener('click', (ev) => {
                     ev.preventDefault();
                     localStorage.removeItem('isLoggedIn');
@@ -691,6 +705,14 @@
                 if(confirmCallback) confirmCallback(false);
             });
 
+            // --- LOCATION LOGIC ---
+            function updateLocationDisplay() {
+                const locationValue = locationInput.value.trim();
+                currentLocationDisplay.textContent = locationValue || 'Your Location';
+            }
+            locationInput.addEventListener('input', updateLocationDisplay);
+
+
             // --- LANGUAGE & INITIALIZATION ---
             function updateLanguage(lang) {
                 currentLang = lang;
@@ -726,6 +748,10 @@
                 populateAllData();
                 updateLanguage('en');
 
+                // Set default location and update header
+                locationInput.value = 'Jamshedpur, Jharkhand';
+                updateLocationDisplay();
+                
                 if (localStorage.getItem('isLoggedIn') === 'true') {
                     handleSuccessfulLogin();
                 } else {
@@ -864,16 +890,16 @@
                              if (responses.keywords.season.some(k => lowerInput.includes(k))) {
                                 const seasonInfo = cropData.season;
                                 if(seasonInfo && seasonInfo.length > 0){
-                                     const [startMonth, endMonth] = seasonInfo;
-                                     const startMonthName = new Date(2000, startMonth - 1, 1).toLocaleString(currentLang, { month: 'long' });
-                                     const endMonthName = new Date(2000, endMonth - 1, 1).toLocaleString(currentLang, { month: 'long' });
-                                     response = `${TRANSLATIONS[currentLang].favorable_season}: ${startMonthName} - ${endMonthName}`;
+                                      const [startMonth, endMonth] = seasonInfo;
+                                      const startMonthName = new Date(2000, startMonth - 1, 1).toLocaleString(currentLang, { month: 'long' });
+                                      const endMonthName = new Date(2000, endMonth - 1, 1).toLocaleString(currentLang, { month: 'long' });
+                                      response = `${TRANSLATIONS[currentLang].favorable_season}: ${startMonthName} - ${endMonthName}`;
                                 } else {
                                     response = TRANSLATIONS[currentLang].season_not_available;
                                 }
-                             } else if (responses.keywords.nutrients.some(k => lowerInput.includes(k))) {
+                            } else if (responses.keywords.nutrients.some(k => lowerInput.includes(k))) {
                                  response = cropData.nutrients[currentLang] || TRANSLATIONS[currentLang].nutrients_not_available;
-                             }
+                            }
                         }
                     }
 
@@ -1097,12 +1123,20 @@
                 const cropInfo = CROP_DATA[cropKey];
                 const mspInfo = MSP_DATA[cropKey] || { price: 0 };
                 const quantity = parseFloat(inputs.quantity);
+                const location = document.getElementById('location-input').value.toLowerCase();
 
                 document.getElementById('scaling-crop-name').textContent = `${TRANSLATIONS[currentLang].report_for} ${quantity} ${TRANSLATIONS[currentLang].quintals_of} ${cropInfo.name[currentLang]}`;
                 document.getElementById('msp-price').textContent = `₹ ${mspInfo.price.toLocaleString('en-IN')} / ${TRANSLATIONS[currentLang].quintal}`;
                 document.getElementById('total-value').textContent = `₹ ${(mspInfo.price * quantity).toLocaleString('en-IN')}`;
 
-                document.getElementById('market-list').innerHTML = TRANSLATIONS[currentLang].markets.map(market => `<li><strong>${market.name}</strong> - ${market.location}</li>`).join('');
+                let marketsToShow = TRANSLATIONS[currentLang].markets.default;
+                if (location.includes('jamshedpur')) {
+                    marketsToShow = TRANSLATIONS[currentLang].markets.jamshedpur;
+                } else if (location.includes('bhubaneswar')) {
+                    marketsToShow = TRANSLATIONS[currentLang].markets.bhubaneswar;
+                }
+
+                document.getElementById('market-list').innerHTML = marketsToShow.map(market => `<li><strong>${market.name}</strong> - ${market.location}</li>`).join('');
                 document.getElementById('logistics-tips-list').innerHTML = TRANSLATIONS[currentLang].logistics_tips.map(tip => `<li>${tip}</li>`).join('');
             }
 
@@ -1117,9 +1151,9 @@
                  const currentDay = currentDayIndex + 1;
                  let todayHTML = '';
                  if (currentDay < 1) {
-                     todayHTML = `<div class="p-4 rounded-lg bg-blue-100"><h4 class="font-bold text-lg text-gray-800">${TRANSLATIONS[currentLang].ready_to_plant_title}</h4><p class="text-gray-700">${TRANSLATIONS[currentLang].ready_to_plant_text(plantingDate.toLocaleDateString('en-GB'))}</p></div>`;
+                      todayHTML = `<div class="p-4 rounded-lg bg-blue-100"><h4 class="font-bold text-lg text-gray-800">${TRANSLATIONS[currentLang].ready_to_plant_title}</h4><p class="text-gray-700">${TRANSLATIONS[currentLang].ready_to_plant_text(plantingDate.toLocaleDateString('en-GB'))}</p></div>`;
                  } else if (currentDay > cropInfo.duration) {
-                     todayHTML = `<div class="p-4 rounded-lg bg-green-100"><h4 class="font-bold text-lg text-green-800">${TRANSLATIONS[currentLang].cultivation_complete_title}</h4><p class="text-gray-700">${TRANSLATIONS[currentLang].cultivation_complete_text(cropInfo.name[currentLang])}</p></div>`;
+                      todayHTML = `<div class="p-4 rounded-lg bg-green-100"><h4 class="font-bold text-lg text-green-800">${TRANSLATIONS[currentLang].cultivation_complete_title}</h4><p class="text-gray-700">${TRANSLATIONS[currentLang].cultivation_complete_text(cropInfo.name[currentLang])}</p></div>`;
                  } else {
                     const todaysTask = fullPlan[currentDayIndex];
                     const tomorrowsTask = fullPlan[currentDayIndex + 1];
@@ -1302,7 +1336,11 @@
                         tips_list: ["Ensure proper soil aeration.", "Use mulch to retain moisture and control weeds.", "Implement integrated pest management (IPM).", "Test your soil pH and nutrient levels annually."],
                         scaling_title: "Market Scaling Report", price_title: "Pricing Information", msp_label: "Govt. Approved MSP (per Quintal)", total_value_label: "Estimated Total Value", market_title: "Nearby Markets (Mandis)", logistics_title: "Logistics & Selling Tips",
                         report_for: "Report for", quintals_of: "Quintals of", quintal: "Quintal",
-                        markets: [{name: "Unit-I Market", location: "Bhubaneswar"}, {name: "Jatni Mandi", location: "Jatni, Khordha"}, {name: "Pipli Market", location: "Pipli, Puri"}],
+                        markets: {
+                            default: [{name: "Unit-I Market", location: "Bhubaneswar"}, {name: "Jatni Mandi", location: "Jatni, Khordha"}],
+                            bhubaneswar: [{name: "Unit-I Market", location: "Bhubaneswar"}, {name: "Jatni Mandi", location: "Jatni, Khordha"}, {name: "Pipli Market", location: "Pipli, Puri"}],
+                            jamshedpur: [{name: "Sakchi Market", location: "Sakchi, Jamshedpur"}, {name: "Bistupur Mandi", location: "Bistupur, Jamshedpur"}, {name: "Mango Market", location: "Mango, Jamshedpur"}]
+                        },
                         logistics_tips: ["Grade your produce for better pricing.", "Use proper packaging to avoid damage during transport.", "Check market prices a day before selling.", "Connect with local farmer producer organizations (FPOs)."],
                         login_title: "CropCast Portal Login", login_subtitle: "Sign in to access your farming dashboard.", email_label: "Email Address", send_otp_btn: "Send OTP", verify_otp_btn: "Verify OTP", otp_label: "Enter OTP", resend_otp: "Resend OTP", no_account: "Don't have an account?", sign_up: "Sign Up", welcome_user: "Welcome, Farmer!", logout: "Logout",
                         otp_sent_alert: "OTP Sent!  ", invalid_otp_alert: "Invalid OTP. Please try again.", invalid_email_alert: "Please enter a valid email address.",
@@ -1316,7 +1354,8 @@
                         ],
                         profit_calculator_title: "Profitability Calculator", profit_area_label: "Area (Acres)", profit_yield_label: "Yield (Quintals/Acre)", profit_price_label: "Market Price (₹/Quintal)", profit_cost_label: "Cost (₹/Acre)",
                         profit_results_title: "Estimated Results", profit_total_revenue: "Total Revenue", profit_total_cost: "Total Cost", profit_total_profit: "Estimated Profit", profit_total_production: "Total Production", quintals_unit: "Quintals",
-                        main_form_title: "Create Your Plan or Report"
+                        main_form_title: "Create Your Plan or Report",
+                        location_label: "Your Location", location_placeholder: "e.g., Jamshedpur, Jharkhand"
                     }
                 });
 
@@ -1327,21 +1366,22 @@
 
                 // Add other languages by copying 'en' and translating the values.
                  Object.assign(TRANSLATIONS['hi'], {...TRANSLATIONS['en'], ...{
-                    ministry_title: "कृषि एवं किसान कल्याण मंत्रालय", portal_title: "डिजिटल खेती पोर्टल", portal_subtitle: "शुरू करने के लिए अपना उद्देश्य चुनें।", mode_cultivation: "खेती", mode_scaling: "बिक्री", mode_profitability: "लाभप्रदता", select_crop_label: "फसल चुनें",
-                    planting_date_label: "रोपण तिथि", soil_type_label: "मिट्टी का प्रकार", npk_label: "मिट्टी पोषक तत्व (एनपीके)", nitrogen_label: "नाइट्रोजन (किग्रा/हेक्टेयर)", phosphorus_label: "फास्फोरस (किग्रा/हेक्टेयर)", potassium_label: "पोटेशियम (किग्रा/हेक्टेयर)",
-                    soil_loamy: "दोमट", soil_sandy: "रेतीली", soil_clay: "चिकनी", soil_silt: "गाद", soil_alluvial: "जलोढ़",
-                    generate_plan_btn: "योजना बनाएं", get_market_report_btn: "मार्केट रिपोर्ट प्राप्त करें", loading_text_cultivation: "स्थितियों का विश्लेषण हो रहा है...", loading_text_scaling: "बाजार डेटा प्राप्त किया जा रहा है...", quantity_label: "मात्रा (क्विंटल)",
-                    alert_select_crop: "कृपया एक फसल चुनें।", alert_enter_quantity: "कृपया एक वैध मात्रा दर्ज करें।", alert_new_plan_confirm: "क्या आप निश्चित हैं? यह वर्तमान डैशबोर्ड को साफ़ कर देगा।",
+                    alert_new_plan_confirm: "क्या आप निश्चित हैं? यह वर्तमान डैशबोर्ड को साफ़ कर देगा।",
                     scaling_title: "बाजार बिक्री रिपोर्ट", price_title: "मूल्य निर्धारण जानकारी", msp_label: "सरकार द्वारा अनुमोदित MSP (प्रति क्विंटल)", total_value_label: "अनुमानित कुल मूल्य", market_title: "आस-पास के बाजार (मंडी)", logistics_title: "लॉजिस्टिक्स और बिक्री टिप्स",
                     report_for: "रिपोर्ट", quintals_of: "क्विंटल", quintal: "क्विंटल",
-                    markets: [{name: "यूनिट-I मार्केट", location: "भुवनेश्वर"}, {name: "जाटनी मंडी", location: "जाटनी, खोरधा"}, {name: "पिप्पली मार्केट", location: "पिप्पली, पुरी"}],
+                    markets: {
+                        default: [{name: "यूनिट-I मार्केट", location: "भुवनेश्वर"}, {name: "जाटनी मंडी", location: "जाटनी, खोरधा"}],
+                        bhubaneswar: [{name: "यूनिट-I मार्केट", location: "भुवनेश्वर"}, {name: "जाटनी मंडी", location: "जाटनी, खोरधा"}, {name: "पिप्पली मार्केट", location: "पिप्पली, पुरी"}],
+                        jamshedpur: [{name: "साकची मार्केट", location: "साकची, जमशेदपुर"}, {name: "बिष्टुपुर मंडी", location: "बिष्टुपुर, जमशेदपुर"}, {name: "मैंगो मार्केट", location: "मैंगो, जमशेदपुर"}]
+                    },
                     logistics_tips: ["बेहतर मूल्य के लिए अपनी उपज की ग्रेडिंग करें।", "परिवहन के दौरान क्षति से बचने के लिए उचित पैकेजिंग का उपयोग करें।", "बेचने से एक दिन पहले बाजार की कीमतें जांचें।", "स्थानीय किसान उत्पादक संगठनों (FPO) से जुड़ें।"],
                     upload_title: "एआई फोटो विश्लेषण", upload_subtitle: "एआई-संचालित स्वास्थ्य विश्लेषण के लिए एक फोटो अपलोड करें।", upload_btn: "फ़ाइल चुनें", tips_title: "बेहतर उपज के लिए टिप्स",
                     tips_list: ["उचित मिट्टी वातन सुनिश्चित करें।", "नमी बनाए रखने और खरपतवारों को नियंत्रित करने के लिए मल्च का उपयोग करें।", "एकीकृत कीट प्रबंधन (IPM) लागू करें।", "सालाना अपनी मिट्टी का पीएच और पोषक तत्व स्तर का परीक्षण करें।"],
                     profit_calculator_title: "लाभ कैलकुलेटर", profit_area_label: "क्षेत्र (एकड़)", profit_yield_label: "उपज (क्विंटल/एकड़)", profit_price_label: "बाजार मूल्य (₹/क्विंटल)", profit_cost_label: "लागत (₹/एकड़)",
                     profit_results_title: "अनुमानित परिणाम", profit_total_revenue: "कुल राजस्व", profit_total_cost: "कुल लागत", profit_total_profit: "अनुमानित लाभ", profit_total_production: "कुल उत्पादन", quintals_unit: "क्विंटल",
-                    main_form_title: "अपनी योजना या रिपोर्ट बनाएं"
-                }});
+                    main_form_title: "अपनी योजना या रिपोर्ट बनाएं",
+                    location_label: "आपका स्थान", location_placeholder: "उदा., जमशेदपुर, झारखंड"
+                 }});
                  Object.assign(TRANSLATIONS['hin'], {...TRANSLATIONS['en'], ...{
                     ministry_title: "Ministry of Krishi & Kisan Kalyan", portal_title: "Digital Kheti Portal", portal_subtitle: "Shuru karne ke liye apna objective chunein.", mode_cultivation: "Kheti", mode_scaling: "Bechna", mode_profitability: "Profitability", select_crop_label: "Fasal Chunein",
                     planting_date_label: "Planting Date", soil_type_label: "Mitti ka Type", npk_label: "Mitti ke Nutrients (NPK)", nitrogen_label: "Nitrogen (kg/ha)", phosphorus_label: "Phosphorus (kg/ha)", potassium_label: "Potassium (kg/ha)",
@@ -1350,14 +1390,19 @@
                     alert_select_crop: "Please ek fasal chunein.", alert_enter_quantity: "Please sahi quantity daalein.", alert_new_plan_confirm: "Pakka? Isse current dashboard clear ho jayega.",
                     scaling_title: "Market Scaling Report", price_title: "Price ki Jaankari", msp_label: "Sarkari MSP (per Quintal)", total_value_label: "Anumanit Total Value", market_title: "Aas-Paas ki Mandiyan", logistics_title: "Logistics & Selling Tips",
                     report_for: "Report", quintals_of: "Quintal", quintal: "Quintal",
-                    markets: [{name: "Unit-I Market", location: "Bhubaneswar"}, {name: "Jatni Mandi", location: "Jatni, Khordha"}, {name: "Pipli Market", location: "Pipli, Puri"}],
+                    markets: {
+                        default: [{name: "Unit-I Market", location: "Bhubaneswar"}, {name: "Jatni Mandi", location: "Jatni, Khordha"}],
+                        bhubaneswar: [{name: "Unit-I Market", location: "Bhubaneswar"}, {name: "Jatni Mandi", location: "Jatni, Khordha"}, {name: "Pipli Market", location: "Pipli, Puri"}],
+                        jamshedpur: [{name: "Sakchi Market", location: "Sakchi, Jamshedpur"}, {name: "Bistupur Mandi", location: "Bistupur, Jamshedpur"}, {name: "Mango Market", location: "Mango, Jamshedpur"}]
+                    },
                     logistics_tips: ["Behtar daam ke liye apne maal ko grade karein.", "Transport mein nuksan se bachne ke liye sahi packaging ka istemal karein.", "Bechne se ek din pehle market rate check karein.", "Local FPOs se judein."],
                     upload_title: "AI Photo Analysis", upload_subtitle: "AI se health check ke liye photo upload karein.", upload_btn: "File Chunein", tips_title: "Behtar Paidaavar ke liye Tips",
                     tips_list: ["Mitti mein hawa ka sahi sanchar sunishchit karein.", "Nami banaye rakhne aur ghas-phus ko control karne ke liye mulch ka istemal karein.", "Integrated Pest Management (IPM) लागू karein.", "Har saal apni mitti ka pH aur nutrient level test karayein."],
                     profit_calculator_title: "Profit Calculator", profit_area_label: "Area (Acres)", profit_yield_label: "Yield (Quintals/Acre)", profit_price_label: "Market Price (₹/Quintal)", profit_cost_label: "Cost (₹/Acre)",
                     profit_results_title: "Estimated Results", profit_total_revenue: "Total Revenue", profit_total_cost: "Total Cost", profit_total_profit: "Estimated Profit", profit_total_production: "Total Production", quintals_unit: "Quintals",
-                    main_form_title: "Apna Plan ya Report Banayein"
-                }});
+                    main_form_title: "Apna Plan ya Report Banayein",
+                    location_label: "Aapka Location", location_placeholder: "Jaise, Jamshedpur, Jharkhand"
+                 }});
                 Object.assign(TRANSLATIONS['or'], {...TRANSLATIONS['en'], ...{
                     ministry_title: "କୃଷି ଏବଂ କୃଷକ କଲ୍ୟାଣ ମନ୍ତ୍ରଣାଳୟ", portal_title: "ଡିଜିଟାଲ୍ ଚାଷ ପୋର୍ଟାଲ୍", portal_subtitle: "ଆରମ୍ଭ କରିବାକୁ ଆପଣଙ୍କର ଉଦ୍ଦେଶ୍ୟ ବାଛନ୍ତୁ |", mode_cultivation: "ଚାଷ", mode_scaling: "ବିକ୍ରୟ", mode_profitability: "ଲାଭ", select_crop_label: "ଫସଲ ବାଛନ୍ତୁ",
                     planting_date_label: "ରୋପଣ ତାରିଖ", soil_type_label: "ମୃତ୍ତିକା ପ୍ରକାର", npk_label: "ମୃତ୍ତିକା ପୋଷକ ତତ୍ତ୍ୱ (NPK)", nitrogen_label: "ନାଇଟ୍ରୋଜେନ୍ (kg/ha)", phosphorus_label: "ଫସଫରସ୍ (kg/ha)", potassium_label: "ପୋଟାସିୟମ୍ (kg/ha)",
@@ -1366,13 +1411,18 @@
                     alert_select_crop: "ଦୟାକରି ଏକ ଫସଲ ବାଛନ୍ତୁ |", alert_enter_quantity: "ଦୟାକରି ଏକ ବୈଧ ପରିମାଣ ପ୍ରବେଶ କରନ୍ତୁ |", alert_new_plan_confirm: "ଆପଣ ନିଶ୍ଚିତ କି? ଏହା ସାମ୍ପ୍ରତିକ ଡ୍ୟାସବୋର୍ଡ ସଫା କରିଦେବ |",
                     scaling_title: "ବଜାର ସ୍କେଲିଂ ରିପୋର୍ଟ", price_title: "ମୂଲ୍ୟ ସୂଚନା", msp_label: "ସରକାରୀ ଅନୁମୋଦିତ MSP (ପ୍ରତି କ୍ୱିଣ୍ଟାଲ୍)", total_value_label: "ଆନୁମାନିକ ମୋଟ ମୂଲ୍ୟ", market_title: "ନିକଟବର୍ତ୍ତୀ ବଜାର (ମଣ୍ଡି)", logistics_title: "ଲଜିଷ୍ଟିକ୍ସ ଏବଂ ବିକ୍ରୟ ଟିପ୍ସ",
                     report_for: "ପାଇଁ ରିପୋର୍ଟ", quintals_of: "କ୍ୱିଣ୍ଟାଲ୍", quintal: "କ୍ୱିଣ୍ଟାଲ୍",
-                    markets: [{name: "ୟୁନିଟ୍-I ବଜାର", location: "ଭୁବନେଶ୍ୱର"}, {name: "ଜଟଣୀ ମଣ୍ଡି", location: "ଜଟଣୀ, ଖୋର୍ଦ୍ଧା"}, {name: "ପିପିଲି ବଜାର", location: "ପିପିଲି, ପୁରୀ"}],
+                    markets: {
+                        default: [{name: "ୟୁନିଟ୍-I ବଜାର", location: "ଭୁବନେଶ୍ୱର"}, {name: "ଜଟଣୀ ମଣ୍ଡି", location: "ଜଟଣୀ, ଖୋର୍ଦ୍ଧା"}],
+                        bhubaneswar: [{name: "ୟୁନିଟ୍-I ବଜାର", location: "ଭୁବନେଶ୍ୱର"}, {name: "ଜଟଣୀ ମଣ୍ଡି", location: "ଜଟଣୀ, ଖୋର୍ଦ୍ଧା"}, {name: "ପିପିଲି ବଜାର", location: "ପିପିଲି, ପୁରୀ"}],
+                        jamshedpur: [{name: "ସାକ୍ଚୀ ବଜାର", location: "ସାକ୍ଚୀ, ଜାମସେଦପୁର"}, {name: "ବିଷ୍ଟୁପୁର ମଣ୍ଡି", location: "ବିଷ୍ଟୁପୁର, ଜାମସେଦପୁର"}, {name: "ମ୍ୟାଙ୍ଗୋ ବଜାର", location: "ମ୍ୟାଙ୍ଗୋ, ଜାମସେଦପୁର"}]
+                    },
                     logistics_tips: ["ଉତ୍ତମ ମୂଲ୍ୟ ପାଇଁ ଆପଣଙ୍କ ଉତ୍ପାଦକୁ ଗ୍ରେଡ୍ କରନ୍ତୁ |", "ପରିବହନ ସମୟରେ କ୍ଷତିରୁ ବଞ୍ଚିବା ପାଇଁ ଉପଯୁକ୍ତ ପ୍ୟାକେଜିଂ ବ୍ୟବହାର କରନ୍ତୁ |", "ବିକ୍ରୟ କରିବାର ଗୋଟିଏ ଦିନ ପୂର୍ବରୁ ବଜାର ମୂଲ୍ୟ ଯାଞ୍ଚ କରନ୍ତୁ |", "ସ୍ଥାନୀୟ କୃଷକ ଉତ୍ପାଦକ ସଂଗଠନ (FPOs) ସହିତ ଯୋଗାଯୋଗ କରନ୍ତୁ |"],
                     upload_title: "AI ଫଟୋ ବିଶ୍ଳେଷଣ", upload_subtitle: "AI-ଚାଳିତ ସ୍ୱାସ୍ଥ୍ୟ ବିଶ୍ଳେଷଣ ପାଇଁ ଏକ ଫଟୋ ଅପଲୋଡ୍ କରନ୍ତୁ |", upload_btn: "ଫାଇଲ୍ ଚୟନ କରନ୍ତୁ", tips_title: "ଉନ୍ନତ ଅମଳ ପାଇଁ ଟିପ୍ସ",
                     tips_list: ["ଉପଯୁକ୍ତ ମୃତ୍ତିକା ବାୟୁ ଚଳାଚଳ ସୁନିଶ୍ଚିତ କରନ୍ତୁ |", "ଆର୍ଦ୍ରତା ବଜାୟ ରଖିବା ଏବଂ ଅନାବନା ଗଛକୁ ନିୟନ୍ତ୍ରଣ କରିବା ପାଇଁ ମଲ୍ଚ ବ୍ୟବହାର କରନ୍ତୁ |", "ସମନ୍ୱିତ କୀଟ ପରିଚାଳନା (IPM) କାର୍ଯ୍ୟକାରୀ କରନ୍ତୁ |", "ପ୍ରତିବର୍ଷ ଆପଣଙ୍କ ମାଟିର pH ଏବଂ ପୋଷକ ସ୍ତର ପରୀକ୍ଷା କରନ୍ତୁ |"],
                     profit_calculator_title: "ଲାଭ କାଲକୁଲେଟର", profit_area_label: "କ୍ଷେତ୍ର (ଏକର)", profit_yield_label: "ଅମଳ (କ୍ୱିଣ୍ଟାଲ୍/ଏକର)", profit_price_label: "ବଜାର ମୂଲ୍ୟ (₹/କ୍ୱିଣ୍ଟାଲ୍)", profit_cost_label: "ଖର୍ଚ୍ଚ (₹/ଏକର)",
                     profit_results_title: "ଆନୁମାନିକ ଫଳାଫଳ", profit_total_revenue: "ମୋଟ ରାଜସ୍ୱ", profit_total_cost: "ମୋଟ ଖର୍ଚ୍ଚ", profit_total_profit: "ଆନୁମାନିକ ଲାଭ", profit_total_production: "ମୋଟ ଉତ୍ପାଦନ", quintals_unit: "କ୍ୱିଣ୍ଟାଲ୍",
-                    main_form_title: "ଆପଣଙ୍କ ଯୋଜନା କିମ୍ବା ରିପୋର୍ଟ ସୃଷ୍ଟି କରନ୍ତୁ"
+                    main_form_title: "ଆପଣଙ୍କ ଯୋଜନା କିମ୍ବା ରିପୋର୍ଟ ସୃଷ୍ଟି କରନ୍ତୁ",
+                    location_label: "ଆପଣଙ୍କ ସ୍ଥାନ", location_placeholder: "ଉଦା., ଜାମସେଦପୁର, ଝାଡ଼ଖଣ୍ଡ"
                 }});
 
 
@@ -1439,11 +1489,19 @@
                 });
 
                 Object.assign(MSP_DATA, {
+                    'Tomato': { price: 1500 },      // Simulated
                     'Rice': { price: 2183 },
                     'Wheat': { price: 2275 },
-                    'Tomato': { price: 1500 }, // Simulated
-                    'Potato': { price: 1300 }, // Simulated
-                    'Onion': { price: 1800 }  // Simulated
+                    'Potato': { price: 1300 },      // Simulated
+                    'Apple': { price: 8000 },       // Simulated
+                    'Banana': { price: 1500 },      // Simulated
+                    'Carrot': { price: 1800 },      // Simulated
+                    'Onion': { price: 1800 },       // Simulated
+                    'Mango': { price: 4500 },       // Simulated
+                    'Grapes': { price: 5000 },      // Simulated
+                    'Sugarcane': { price: 315 },
+                    'Cotton': { price: 6620 },
+                    'Cauliflower': { price: 1200 } // Simulated
                 });
             }
 
